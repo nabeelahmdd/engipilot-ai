@@ -4,20 +4,62 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class AuthFeatures(BaseModel):
+    """Supported authentication methods, configured at application startup."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # Existing login implementation. Keep enabled by default for compatibility.
+    email_password: bool = True
+
+    # Methods planned for independent, tested provider implementations.
+    email_otp: bool = False
+    mobile_password: bool = False
+    mobile_otp: bool = False
+    google: bool = False
+    apple: bool = False
+    github: bool = False
+
+    # Affects signup policy, not authentication of existing accounts.
+    public_registration: bool = True
+
+    @model_validator(mode="after")
+    def require_login_method(self) -> "AuthFeatures":
+        if not any(
+            (
+                self.email_password,
+                self.email_otp,
+                self.mobile_password,
+                self.mobile_otp,
+                self.google,
+                self.apple,
+                self.github,
+            )
+        ):
+            raise ValueError("At least one authentication method must be enabled")
+        return self
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
+        env_nested_delimiter="__",
         extra="ignore",  # Compose may use additional local-only variables.
     )
 
     app_env: Literal["local", "test", "staging", "production"] = "local"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     database_url: str = Field(min_length=1)
+
+    # Note: Stage 1 only declares/validates flags. Routers and services will
+    # enforce them in a separate change. Do not use these flags as access
+    # controls until that enforcement is implemented and tested.
+    auth: AuthFeatures = Field(default_factory=AuthFeatures)
 
     jwt_private_key_file: Path = Path(".secrets/jwt-private.pem")
 

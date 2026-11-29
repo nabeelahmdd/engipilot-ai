@@ -36,3 +36,21 @@
 - **Current scope:** public registration/login works by email. The mobile
   column and its verification flag anticipate optional phone-first login;
   no OTP/SMS mobile authentication has been implemented.
+
+## Authentication methods — ENG-008
+
+- **Email OTP codes**, not email magic links, are the chosen optional email
+  passwordless method, allowing a code received on one device to be entered
+  on another. An OTP verification or login flow is **not yet implemented**.
+- Declare supported authentication methods in one nested `auth` config object:
+  email/password, email OTP, mobile/password, mobile OTP, Google, Apple, GitHub.
+  Require at least one method to be configured.
+- Each provider remains optional; share account, session, JWT, refresh and
+  logout services. Provider secrets and policies are separate configuration.
+- **Database migrations are independent of authentication feature flags.**
+  ORM models remain registered even when a method is disabled.
+- Feature flags are **not security controls until routes and services
+  enforce them**. The first ENG-008 commit defines and validates settings
+  only; existing email/password behavior remains unchanged.
+- Make each implementation topic a separate branch/commit reviewed with
+  GitHub CI before the next topic.
