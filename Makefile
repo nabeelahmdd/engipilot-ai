@@ -30,3 +30,20 @@ check:
 images:
 	docker build -f Dockerfile.api -t engipilot-api:local .
 	docker build -f Dockerfile.web -t engipilot-web:local .
+
+
+.PHONY: fix
+
+fix:
+	uv run --locked ruff format .
+	uv run --locked ruff check --fix .
+	uv run --locked ruff format .
+
+
+.PHONY: email-worker email-once
+
+email-worker:
+	uv run --locked python -m engipilot_ai.modules.identity.services.email_dispatcher --loop
+
+email-once:
+	uv run --locked python -m engipilot_ai.modules.identity.services.email_dispatcher

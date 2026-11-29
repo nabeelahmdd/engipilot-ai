@@ -21,6 +21,7 @@ async def verify_rollback() -> None:
         async with get_session_factory()() as session:
             async with session.begin():
                 user = User(
+                    email=f"rollback-{uuid.uuid4().hex}@example.com",
                     first_name="Temporary",
                     last_name="IntegrationTest",
                 )

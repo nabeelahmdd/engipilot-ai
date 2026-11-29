@@ -17,3 +17,22 @@
 - End-to-end technical rename (package, GitHub URL, DB, Docker image names)
 - Provider selection, vector DB, trace platform, production hosting
 - Redis/queue background processing beyond measurable need
+
+## Identity reuse boundary
+
+- **Reusable auth core:** `users`, hashed passwords, verification, sessions,
+  refresh/CSRF, credential recovery, shared settings, email delivery and tests.
+- **Account identity:** `users` stores a verified login identifier, names,
+  flags and a generic `is_staff` value (default false). No staff registration
+  or self-promotion endpoint exists. Database state, not JWT role claims, must
+  decide staff authorization for every protected administrative operation.
+- **E-commerce extensions:** customer addresses, saved payment methods (never
+  raw card data), carts, orders, loyalty, seller/shop profiles and preferences
+  live outside `modules/identity/`, joined by `user_id` or `user_uuid`.
+- **Portability:** reuse Identity as a documented starter module for FastAPI,
+  but copy/rebase migrations only in a fresh project, configure secrets per
+  deployment, rename branded email text and configure the project-specific
+  authorization policy. Existing deployed Alembic migrations remain immutable.
+- **Current scope:** public registration/login works by email. The mobile
+  column and its verification flag anticipate optional phone-first login;
+  no OTP/SMS mobile authentication has been implemented.
