@@ -107,3 +107,13 @@ authenticated, active user, not just by checking a frontend flag.
 **Upgrade note:** PostgreSQL rejects the check-constraint migration if any
 existing `users` rows lack both email and mobile. Inspect and repair those
 records deliberately; do not delete them or stamp Alembic ahead.
+
+### ENG-008 — Config-driven authentication (stage 1)
+
+Branch: `feat/ENG-008-auth-method-settings`, based on unmerged ENG-007.
+Adds nested authentication-method settings and configuration tests only.
+Defaults retain email/password functionality. Email OTP (numeric/code-based,
+cross-device), mobile OTP, mobile/password and social authentication remain
+**unimplemented**. Feature flags are currently descriptive and must **not**
+be treated as endpoint/service enforcement before the next topic. Alembic
+model discovery remains unconditional.
