@@ -38,7 +38,5 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_constraint(
-        "ck_users_has_identifier", "users", type_="check"
-    )
+    op.drop_constraint("ck_users_has_identifier", "users", type_="check")
     op.drop_column("users", "is_staff")

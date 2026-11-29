@@ -79,6 +79,7 @@ async def verify_user_auth_state() -> None:
 def test_user_auth_version_and_rollback() -> None:
     asyncio.run(verify_user_auth_state())
 
+
 async def verify_user_requires_identifier() -> None:
     """Reject invalid direct ORM inserts even without an API schema."""
     engine = create_async_engine(
