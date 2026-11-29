@@ -67,6 +67,4 @@ def test_reject_no_login_method_enabled() -> None:
 
 def test_reject_unknown_auth_feature() -> None:
     with pytest.raises(ValidationError):
-        AuthFeatures.model_validate(
-            {"email_password": True, "email_magic_link": True}
-        )
+        AuthFeatures.model_validate({"email_password": True, "email_magic_link": True})
