@@ -137,7 +137,7 @@ async def verify_login_api() -> None:
 
                     # Keep this HTTP test independent of filesystem JWT keys.
                     with patch(
-                        "engipilot_ai.modules.identity.services.login.issue_access_token",
+                        "engipilot_ai.modules.identity.services.sessions.issue_access_token",
                         return_value="test-access-jwt",
                     ):
                         browser = await client.post(

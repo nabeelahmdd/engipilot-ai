@@ -160,9 +160,33 @@ async def verify_registration_and_login() -> None:
                             client_type="browser",
                         )
 
+                # A signing failure must roll back both initial credential rows.
+                with patch(
+                    "engipilot_ai.modules.identity.services.sessions.issue_access_token",
+                    side_effect=RuntimeError("signing failed"),
+                ):
+                    async with factory() as session:
+                        with pytest.raises(RuntimeError, match="signing failed"):
+                            await LoginService.login(
+                                session,
+                                email=email,
+                                password=password,
+                                client_type="browser",
+                            )
+
+                async with factory() as session:
+                    user = await IdentityRepository.get_user_by_uuid(
+                        session, registered.user_uuid
+                    )
+                    assert user is not None
+                    device = await session.scalar(
+                        select(AuthSession).where(AuthSession.user_id == user.id)
+                    )
+                    assert device is None
+
                 # 6. Correct credentials create a device session.
                 with patch(
-                    "engipilot_ai.modules.identity.services.login.issue_access_token",
+                    "engipilot_ai.modules.identity.services.sessions.issue_access_token",
                     return_value="test-access-jwt",
                 ):
                     async with factory() as session:
@@ -198,6 +222,44 @@ async def verify_registration_and_login() -> None:
                     assert credential is not None
                     assert credential.token_hash == digest_secret(
                         logged_in.refresh_token
+                    )
+
+                # Native issuance is internal only; no browser CSRF credential.
+                with patch(
+                    "engipilot_ai.modules.identity.services.sessions.issue_access_token",
+                    return_value="native-access-jwt",
+                ):
+                    async with factory() as session:
+                        native = await LoginService.login(
+                            session,
+                            email=email,
+                            password=password,
+                            client_type="native",
+                        )
+
+                assert native.csrf_token is None
+                assert native.session_uuid != logged_in.session_uuid
+                assert native.refresh_token != logged_in.refresh_token
+                assert native.refresh_token not in repr(native)
+                assert native.access_token not in repr(native)
+
+                async with factory() as session:
+                    native_device = await session.scalar(
+                        select(AuthSession).where(
+                            AuthSession.uuid == native.session_uuid
+                        )
+                    )
+                    assert native_device is not None
+                    assert native_device.client_type == "native"
+                    assert native_device.csrf_hash is None
+                    native_credential = await session.scalar(
+                        select(RefreshCredential).where(
+                            RefreshCredential.session_id == native_device.id
+                        )
+                    )
+                    assert native_credential is not None
+                    assert native_credential.token_hash == digest_secret(
+                        native.refresh_token
                     )
 
                 # 8. A disabled account must not log in.

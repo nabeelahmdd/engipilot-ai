@@ -9,7 +9,7 @@
 | CP-005 | Keep `engipilot_ai` import package and `engipilot-ai` repo temporarily | Prevent unnecessary lockfile/import/CI/Docker/migration churn |
 | CP-006 | Backend first, AI after | Tools call real authorized services instead of bypassing domain logic |
 | CP-007 | No real payments or refunds | Only simulated checkout and returns |
-| CP-008 | Manual, phase-wise UV development | User learns each directory, package, test and trade-off |
+| CP-008 | Developer-led, phase-wise UV development | Assistant implements/tests/pushes; owner reviews, audits and approves merges |
 | CP-009 | Preserve React shell for later | Not on early critical path but reusable |
 | CP-010 | Model output cannot override domain authorization | Shared service boundary for REST, MCP, agents |
 
@@ -65,3 +65,15 @@
 - Keep sessions, logout and profile independent of login providers. Disabling
   a login method does not revoke sessions; revocation is separate.
 - Feature configuration is immutable and deployment-scoped, not a live toggle.
+
+## Shared session issuance — ENG-010
+
+- Provider validates proof and locks the current account in the same DB
+  transaction that creates session and initial refresh credential. The shared
+  service cannot replace authentication; no public arbitrary-user issue API.
+- Shared issuance does not commit. Any failure rolls back caller changes,
+  including future OTP consumption, session and refresh credential insertion.
+- Preserve verified-email policy for all current authentication operations.
+  Phone-first support requires coordinated issuance/access/refresh changes.
+- Browser CSRF and refresh cookie contracts remain unchanged. Native issuance
+  is internal only. Do not log or serialize internal credential results.

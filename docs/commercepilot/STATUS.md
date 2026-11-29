@@ -1,10 +1,10 @@
 # CommercePilot AI — Live status
 
 **As of:** 2026-11-30
-**Current phase:** ENG-009 — Authentication feature enforcement
+**Current phase:** ENG-010 — Shared authentication session issuance
 **Previous PRs:** [PR #10](https://github.com/nabeelahmdd/engipilot-ai/pull/10) and [PR #12](https://github.com/nabeelahmdd/engipilot-ai/pull/12) merged
-**Feature branch:** `feat/ENG-009-router-service-feature-enforcement`
-**Base:** `main`
+**Feature branch:** `feat/ENG-010-shared-session-service`
+**Base:** ENG-009 draft PR #13 (stacked until owner approval)
 **Previous migration:** PR #9 merged on 2026-11-24
 **Product:** CommercePilot AI (internal `engipilot_ai` names intentionally retained)
 
@@ -36,7 +36,7 @@ hashing, and encrypted token payloads in the email outbox.
 - **Automated test suite:** 58 passed, 6 warnings.
 - **Web CI at `47cc4045`:** lint, typecheck and build passed.
 - **Docker image builds at that check:** queued; recheck latest PR head.
-- **ENG-007/008:** merged; ENG-009 approval pending.
+- **ENG-007/008:** merged; ENG-009 CI passed (79 tests, 6 warnings), approval pending.
 
 ## ENG-007 hardening progress
 
@@ -126,4 +126,15 @@ discovery remains unconditional.
 - Shared refresh, logout and profile remain independent of provider flags.
 - Flags are startup policy, not session revocation; restart all workers when
   changing environment. No schema or dependency changes.
-- Pending review and current CI; no automatic merge.
+- CI passed on `d5667ab`; review/merge pending.
+
+### ENG-010 — shared session issuance
+
+- Extract initial session, refresh credential, CSRF and JWT issuance from
+  email/password proof. Preserve API and existing Python service contracts.
+- Providers authenticate, lock/re-read current user and own the transaction;
+  shared issuance requires the transaction and rechecks active/verified email.
+- One-time proof consumption and issuance can be atomic in the next OTP PR.
+- Existing refresh/logout/access policy and browser cookie contract unchanged.
+- Native issuance is internal only; native refresh/login APIs are not added.
+- No migrations or dependencies; pending CI and owner review.
