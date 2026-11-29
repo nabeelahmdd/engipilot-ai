@@ -1,5 +1,6 @@
 """Dispatch encrypted identity emails from PostgreSQL."""
 
+import argparse
 import asyncio
 import logging
 from dataclasses import dataclass
@@ -13,7 +14,7 @@ from engipilot_ai.core.database import get_session_factory
 from engipilot_ai.modules.identity.email_payload import (
     get_email_payload_cipher,
 )
-from engipilot_ai.modules.identity.email_sender import LocalSMTPEmailSender
+from engipilot_ai.modules.identity.email_sender import SMTPEmailSender
 from engipilot_ai.modules.identity.repository import IdentityRepository
 from engipilot_ai.modules.identity.tokens import utcnow
 
@@ -96,7 +97,7 @@ async def dispatch_one(
         else:
             raise ValueError("Unsupported email template")
 
-        await (sender or LocalSMTPEmailSender()).send(
+        await (sender or SMTPEmailSender()).send(
             recipient=job.recipient,
             subject=subject,
             body=body,
@@ -142,6 +143,43 @@ async def dispatch_pending() -> int:
     return processed
 
 
+async def run_worker(*, poll_seconds: float | None = None) -> None:
+    """Continuously dispatch queued emails in a dedicated process."""
+    interval = (
+        poll_seconds
+        if poll_seconds is not None
+        else get_settings().email_worker_poll_seconds
+    )
+    if interval <= 0:
+        raise ValueError("Poll interval must be positive")
+
+    logger.info("Identity email worker started (poll every %s seconds)", interval)
+
+    while True:
+        processed = await dispatch_pending()
+        if processed == 0:
+            await asyncio.sleep(interval)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="CommercePilot email worker")
+    parser.add_argument(
+        "--loop",
+        action="store_true",
+        help="Keep polling for new messages until stopped",
+    )
+    args = parser.parse_args()
+    logging.basicConfig(level=getattr(logging, get_settings().log_level))
+
+    try:
+        if args.loop:
+            asyncio.run(run_worker())
+        else:
+            count = asyncio.run(dispatch_pending())
+            print(f"Processed {count} email jobs")
+    except KeyboardInterrupt:
+        logger.info("Identity email worker stopped")
+
+
 if __name__ == "__main__":
-    count = asyncio.run(dispatch_pending())
-    print(f"Processed {count} email jobs")
+    main()

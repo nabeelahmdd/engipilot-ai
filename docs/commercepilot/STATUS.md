@@ -85,3 +85,11 @@ password.
 
 Never merge PR #10 automatically. Start B2 from updated `main` only
 after ENG-007 is accepted and merged.
+
+### Email delivery (2026-11-29)
+
+The feature branch includes a PostgreSQL-backed transactional email outbox,
+Fernet-encrypted token payloads, SMTP settings (local Mailpit and TLS-protected
+remote providers), a continuous polling worker, bounded retries, and lease
+recovery. Use `make email-worker` alongside the API; see README for setup.
+At-least-once delivery may produce duplicates after crashes.

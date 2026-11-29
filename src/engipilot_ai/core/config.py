@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     smtp_host: str = "127.0.0.1"
     smtp_port: int = Field(default=1025, ge=1, le=65535)
     smtp_from_address: str = "no-reply@commercepilot.local"
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_use_starttls: bool = False
+    smtp_use_ssl: bool = False
+    email_worker_poll_seconds: float = Field(default=2.0, ge=0.2, le=60)
 
 
 @lru_cache

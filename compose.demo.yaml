@@ -20,3 +20,23 @@ services:
       - "127.0.0.1:8080:80"
     depends_on:
       - api
+
+  email-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://engipilot:${POSTGRES_PASSWORD:-postgres}@postgres:5432/engipilot
+      SMTP_HOST: mailpit
+    command:
+      - python
+      - -m
+      - engipilot_ai.modules.identity.services.email_dispatcher
+      - --loop
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
