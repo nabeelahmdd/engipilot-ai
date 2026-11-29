@@ -58,6 +58,7 @@ def create_app() -> FastAPI:
         return response
 
     app.include_router(health_router, prefix="/api/v1")
+
     @app.exception_handler(AuthFeatureDisabled)
     async def auth_feature_disabled(
         _request: Request, _exc: AuthFeatureDisabled
