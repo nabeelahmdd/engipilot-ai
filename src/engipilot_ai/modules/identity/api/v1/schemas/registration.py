@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import (
     BaseModel,
+    ConfigDict,
     EmailStr,
     Field,
     SecretStr,
@@ -13,6 +14,9 @@ from pydantic import (
 
 
 class RegisterRequest(BaseModel):
+    # Never silently accept privilege-related or unknown client fields.
+    model_config = ConfigDict(extra="forbid")
+
     email: EmailStr
     password: SecretStr
     confirm_password: SecretStr

@@ -103,6 +103,17 @@ async def verify_registration_api() -> None:
 
                     assert weak.status_code == 422
 
+                    # Public registration must never grant elevated access.
+                    privilege_attempt = await client.post(
+                        "/api/v1/auth/register",
+                        json={
+                            **payload,
+                            "email": f"staff-{uuid.uuid4().hex}@example.com",
+                            "is_staff": True,
+                        },
+                    )
+                    assert privilege_attempt.status_code == 422
+
                 # 4. Verify actual database persistence.
                 async with factory() as session:
                     user = await session.scalar(select(User).where(User.email == email))
@@ -110,6 +121,7 @@ async def verify_registration_api() -> None:
                     assert user is not None
                     assert str(user.uuid) == data["user_uuid"]
                     assert user.is_email_verified is False
+                    assert user.is_staff is False
 
                     assert user.password_hash is not None
                     assert user.password_hash != password

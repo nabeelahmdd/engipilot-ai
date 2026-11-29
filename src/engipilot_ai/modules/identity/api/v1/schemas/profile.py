@@ -15,6 +15,7 @@ class ProfileResponse(BaseModel):
     last_name: str | None
     is_email_verified: bool
     is_mobile_verified: bool
+    is_staff: bool  # Read-only; authorization always rechecks the DB.
 
 
 class UpdateProfileRequest(BaseModel):

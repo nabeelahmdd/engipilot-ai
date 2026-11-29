@@ -156,6 +156,7 @@ async def verify_profile_change_password() -> None:
                         assert data["first_name"] == "Original"
                         assert data["last_name"] == "User"
                         assert data["is_email_verified"] is True
+                        assert data["is_staff"] is False
                         assert "password_hash" not in data
                         assert "auth_version" not in data
 
@@ -165,6 +166,14 @@ async def verify_profile_change_password() -> None:
                             json={"email": "someone-else@example.com"},
                         )
                         assert forbidden.status_code == 422
+
+                        # Normal accounts cannot promote themselves to staff.
+                        self_promote = await client.patch(
+                            profile_url,
+                            headers=bearer,
+                            json={"is_staff": True},
+                        )
+                        assert self_promote.status_code == 422
 
                         empty = await client.patch(
                             profile_url,

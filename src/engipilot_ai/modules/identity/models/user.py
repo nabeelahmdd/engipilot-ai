@@ -2,6 +2,7 @@
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     Index,
     Integer,
     String,
@@ -26,6 +27,15 @@ class User(AbstractModel):
     first_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
     last_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+    # Generic platform staff flag, never client-writeable. Commerce-specific
+    # customer/seller information belongs in separate application tables.
+    is_staff: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        server_default=false(),
+        nullable=False,
+    )
 
     is_active: Mapped[bool] = mapped_column(
         Boolean,
@@ -61,6 +71,13 @@ class User(AbstractModel):
     )
 
     __table_args__ = (
+        # Allow email-first accounts and future phone-first accounts, but
+        # never persist an account with no usable identifier.
+        CheckConstraint(
+            "(email IS NOT NULL AND length(btrim(email)) > 0) "
+            "OR (mobile IS NOT NULL AND length(btrim(mobile)) > 0)",
+            name="ck_users_has_identifier",
+        ),
         Index(
             "uq_users_email_lower",
             func.lower(email),

@@ -93,3 +93,17 @@ Fernet-encrypted token payloads, SMTP settings (local Mailpit and TLS-protected
 remote providers), a continuous polling worker, bounded retries, and lease
 recovery. Use `make email-worker` alongside the API; see README for setup.
 At-least-once delivery may produce duplicates after crashes.
+
+### E-commerce Identity compatibility (2026-11-30)
+
+The User model remains a reusable authentication identity, not a commerce
+customer profile. An additive migration introduces `users.is_staff`
+(default false) and `ck_users_has_identifier` (at least one nonblank
+email/mobile identifier). Public registration rejects unknown fields, including
+staff assignment; own-profile writes cannot elevate privilege. Staff access to
+future catalog-management APIs must be enforced server-side against the
+authenticated, active user, not just by checking a frontend flag.
+
+**Upgrade note:** PostgreSQL rejects the check-constraint migration if any
+existing `users` rows lack both email and mobile. Inspect and repair those
+records deliberately; do not delete them or stamp Alembic ahead.
