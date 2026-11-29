@@ -11,7 +11,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class AuthFeatures(BaseModel):
     """Supported authentication methods, configured at application startup."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     # Existing login implementation. Keep enabled by default for compatibility.
     email_password: bool = True
@@ -43,6 +43,27 @@ class AuthFeatures(BaseModel):
             raise ValueError("At least one authentication method must be enabled")
         return self
 
+    def validate_runtime_support(self) -> None:
+        """Fail startup when an enabled provider has no implementation."""
+        unsupported = [
+            name
+            for name, enabled in (
+                ("email_otp", self.email_otp),
+                ("mobile_password", self.mobile_password),
+                ("mobile_otp", self.mobile_otp),
+                ("google", self.google),
+                ("apple", self.apple),
+                ("github", self.github),
+            )
+            if enabled
+        ]
+        if unsupported:
+            raise ValueError(
+                "Authentication methods are not implemented: " + ", ".join(unsupported)
+            )
+        if not self.email_password:
+            raise ValueError("No implemented authentication method is enabled")
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -56,9 +77,7 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     database_url: str = Field(min_length=1)
 
-    # Note: Stage 1 only declares/validates flags. Routers and services will
-    # enforce them in a separate change. Do not use these flags as access
-    # controls until that enforcement is implemented and tested.
+    # Startup validates provider support; routes and services enforce flags.
     auth: AuthFeatures = Field(default_factory=AuthFeatures)
 
     jwt_private_key_file: Path = Path(".secrets/jwt-private.pem")

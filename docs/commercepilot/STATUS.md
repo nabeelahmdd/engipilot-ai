@@ -1,9 +1,9 @@
 # CommercePilot AI — Live status
 
-**As of:** 2026-11-27
-**Current phase:** ENG-007 — Identity and authentication hardening
-**Pull request:** [PR #10](https://github.com/nabeelahmdd/engipilot-ai/pull/10) (draft, open, **not merged**)
-**Feature branch:** `feat/ENG-007-email-verification`
+**As of:** 2026-11-30
+**Current phase:** ENG-009 — Authentication feature enforcement
+**Previous PRs:** [PR #10](https://github.com/nabeelahmdd/engipilot-ai/pull/10) and [PR #12](https://github.com/nabeelahmdd/engipilot-ai/pull/12) merged
+**Feature branch:** `feat/ENG-009-router-service-feature-enforcement`
 **Base:** `main`
 **Previous migration:** PR #9 merged on 2026-11-24
 **Product:** CommercePilot AI (internal `engipilot_ai` names intentionally retained)
@@ -36,7 +36,7 @@ hashing, and encrypted token payloads in the email outbox.
 - **Automated test suite:** 58 passed, 6 warnings.
 - **Web CI at `47cc4045`:** lint, typecheck and build passed.
 - **Docker image builds at that check:** queued; recheck latest PR head.
-- **Human PR approval / merge:** pending.
+- **ENG-007/008:** merged; ENG-009 approval pending.
 
 ## ENG-007 hardening progress
 
@@ -71,7 +71,7 @@ password.
 4. Validate email outbox retry/lease handling, and configure a persistent
    worker and a non-local SMTP adapter for production.
 5. Recheck the latest CI/Docker jobs and inspect the complete PR diff.
-6. Merge PR #10 only after the owner's review and acceptance.
+6. Review the current ENG-009 PR and its CI before merging.
 
 ## Upcoming product phases
 
@@ -83,8 +83,7 @@ password.
 - **A1–A6 — Agentic AI:** LangChain, LangGraph, MCP, RAG, multi-agent, memory,
   evaluations, observability and model routing.
 
-Never merge PR #10 automatically. Start B2 from updated `main` only
-after ENG-007 is accepted and merged.
+Start B2 from updated `main` after the current identity work is accepted.
 
 ### Email delivery (2026-11-29)
 
@@ -110,10 +109,21 @@ records deliberately; do not delete them or stamp Alembic ahead.
 
 ### ENG-008 — Config-driven authentication (stage 1)
 
-Branch: `feat/ENG-008-auth-method-settings`, based on unmerged ENG-007.
+Merged as PR #12 after ENG-007.
 Adds nested authentication-method settings and configuration tests only.
 Defaults retain email/password functionality. Email OTP (numeric/code-based,
 cross-device), mobile OTP, mobile/password and social authentication remain
-**unimplemented**. Feature flags are currently descriptive and must **not**
-be treated as endpoint/service enforcement before the next topic. Alembic
-model discovery remains unconditional.
+**unimplemented**. ENG-008 flags were descriptive; ENG-009 adds enforcement. Alembic model
+discovery remains unconditional.
+
+### ENG-009 — runtime enforcement
+
+- Fail startup for enabled unfinished providers; email/password is the only
+  implemented method. Disabling signup alone is supported.
+- Router composition removes disabled routes from routing and OpenAPI.
+- Service guards run before DB, hashing, token and email operations.
+- Signup policy is separate from verification, recovery and existing login.
+- Shared refresh, logout and profile remain independent of provider flags.
+- Flags are startup policy, not session revocation; restart all workers when
+  changing environment. No schema or dependency changes.
+- Pending review and current CI; no automatic merge.

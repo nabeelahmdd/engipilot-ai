@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from engipilot_ai.core.config import get_settings
 from engipilot_ai.modules.identity.email_payload import get_email_payload_cipher
+from engipilot_ai.modules.identity.features import require_email_password
 from engipilot_ai.modules.identity.repository import IdentityRepository
 from engipilot_ai.modules.identity.services.registration import normalize_email
 from engipilot_ai.modules.identity.tokens import digest_secret, random_secret, utcnow
@@ -24,6 +25,7 @@ class EmailVerificationService:
         token: str,
     ) -> uuid.UUID:
         """Verify email and consume the token in one DB transaction."""
+        require_email_password()
 
         if (
             not isinstance(token, str)
@@ -71,6 +73,7 @@ class EmailVerificationService:
         email: str,
     ) -> None:
         """Issue another verification email when allowed."""
+        require_email_password()
 
         normalized_email = normalize_email(email)
         now = utcnow()

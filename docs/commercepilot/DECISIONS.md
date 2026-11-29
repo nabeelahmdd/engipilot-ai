@@ -54,3 +54,14 @@
   only; existing email/password behavior remains unchanged.
 - Make each implementation topic a separate branch/commit reviewed with
   GitHub CI before the next topic.
+
+## Authentication enforcement — ENG-009
+
+- Fail startup on any enabled unimplemented method; no silent downgrade.
+- Compose method and registration routers at startup. Signup can be disabled
+  without blocking existing account verification or recovery.
+- Enforce the policy in service entry points before side effects. Disabled
+  operations map to HTTP 404 at the application boundary.
+- Keep sessions, logout and profile independent of login providers. Disabling
+  a login method does not revoke sessions; revocation is separate.
+- Feature configuration is immutable and deployment-scoped, not a live toggle.

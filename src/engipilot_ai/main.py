@@ -6,16 +6,15 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from starlette.responses import Response
+from starlette.responses import JSONResponse, Response
 
 import engipilot_ai.models  # noqa: F401
 from engipilot_ai.api.health import router as health_router
 from engipilot_ai.core.config import get_settings
 from engipilot_ai.core.database import get_engine, get_session_factory
 from engipilot_ai.core.db_base import Base
-from engipilot_ai.modules.identity.api.v1.routes import (
-    router as identity_router,
-)
+from engipilot_ai.modules.identity.api.v1.routes import build_identity_router
+from engipilot_ai.modules.identity.features import AuthFeatureDisabled
 
 
 @asynccontextmanager
@@ -33,6 +32,7 @@ def create_app() -> FastAPI:
     # Validate ORM relationships before handling any requests.
     Base.registry.configure()
     settings = get_settings()
+    settings.auth.validate_runtime_support()
     logging.basicConfig(level=getattr(logging, settings.log_level))
 
     app = FastAPI(
@@ -58,7 +58,13 @@ def create_app() -> FastAPI:
         return response
 
     app.include_router(health_router, prefix="/api/v1")
-    app.include_router(identity_router, prefix="/api/v1")
+    @app.exception_handler(AuthFeatureDisabled)
+    async def auth_feature_disabled(
+        _request: Request, _exc: AuthFeatureDisabled
+    ) -> JSONResponse:
+        return JSONResponse(status_code=404, content={"detail": "Not Found"})
+
+    app.include_router(build_identity_router(settings.auth), prefix="/api/v1")
     return app
 
 

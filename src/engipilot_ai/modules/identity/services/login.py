@@ -8,6 +8,7 @@ from typing import Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from engipilot_ai.core.config import get_settings
+from engipilot_ai.modules.identity.features import require_email_password
 from engipilot_ai.modules.identity.passwords import (
     MAX_PASSWORD_LENGTH,
     verify_password_async,
@@ -59,6 +60,7 @@ class LoginService:
         client_type: Literal["browser", "native"],
     ) -> LoginResult:
         """Authenticate and create a per-device login session."""
+        require_email_password()
 
         if not password or len(password) > MAX_PASSWORD_LENGTH:
             raise InvalidCredentials()
