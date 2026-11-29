@@ -20,6 +20,7 @@ def _send_smtp_message(
 ) -> None:
     """Send using blocking stdlib SMTP with a bounded network timeout."""
     context = ssl.create_default_context()
+    client: smtplib.SMTP
 
     if use_ssl:
         client = smtplib.SMTP_SSL(
