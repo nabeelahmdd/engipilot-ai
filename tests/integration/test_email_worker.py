@@ -24,9 +24,7 @@ class RecordingSender:
         self.fail = fail
         self.messages: list[tuple[str, str, str]] = []
 
-    async def send(
-        self, *, recipient: str, subject: str, body: str
-    ) -> None:
+    async def send(self, *, recipient: str, subject: str, body: str) -> None:
         if self.fail:
             raise ConnectionError("SMTP temporarily unavailable")
         self.messages.append((recipient, subject, body))
@@ -133,16 +131,16 @@ async def exercise_outbox_failure_rolls_back_registration() -> None:
                             )
 
                 async with factory() as session:
-                    user = await session.scalar(
-                        select(User).where(User.email == email)
-                    )
+                    user = await session.scalar(select(User).where(User.email == email))
                     assert user is None
                     # A rolled-back registration must not persist orphan tokens.
                     leaked = await session.scalar(
-                        select(OneTimeToken.id).join(
+                        select(OneTimeToken.id)
+                        .join(
                             User,
                             OneTimeToken.user_id == User.id,
-                        ).where(User.email == email)
+                        )
+                        .where(User.email == email)
                     )
                     assert leaked is None
             finally:
