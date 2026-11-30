@@ -147,7 +147,6 @@ class Settings(BaseSettings):
         except (ValueError, UnicodeEncodeError) as exc:
             raise ValueError("Invalid EMAIL_OUTBOX_KEY") from exc
 
-
     def validate_mobile_otp_runtime(self) -> None:
         key = self.mobile_otp_hmac_key
         if key is None or not re.fullmatch(

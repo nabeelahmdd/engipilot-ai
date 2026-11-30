@@ -35,7 +35,9 @@ def code_mac(challenge_id: uuid.UUID, email: str, auth_version: int, code: str) 
     key = get_settings().email_otp_hmac_key
     if key is None:
         raise RuntimeError("EMAIL_OTP_HMAC_KEY is not configured")
-    return otp_mac(key.get_secret_value(), "email", challenge_id, email, auth_version, code)
+    return otp_mac(
+        key.get_secret_value(), "email", challenge_id, email, auth_version, code
+    )
 
 
 class EmailOTPService:

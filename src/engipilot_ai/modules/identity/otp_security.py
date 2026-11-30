@@ -20,6 +20,4 @@ def otp_mac(
     key: str, channel: str, challenge_id: UUID, identifier: str, version: int, code: str
 ) -> str:
     message = f"{channel}-login-v1:{challenge_id}:{version}:{identifier}:{code}"
-    return hmac.digest(
-        bytes.fromhex(key), message.encode("utf-8"), "sha256"
-    ).hex()
+    return hmac.digest(bytes.fromhex(key), message.encode("utf-8"), "sha256").hex()

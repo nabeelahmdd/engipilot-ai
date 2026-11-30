@@ -8,7 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from engipilot_ai.core.config import AuthFeatures, get_settings
 from engipilot_ai.core.database import get_db_session
 from engipilot_ai.modules.identity.api.v1.dependencies import AuthClaims
-from engipilot_ai.modules.identity.api.v1.mobile_otp_routes import router as mobile_otp_router
+from engipilot_ai.modules.identity.api.v1.mobile_otp_routes import (
+    router as mobile_otp_router,
+)
 from engipilot_ai.modules.identity.api.v1.otp_routes import router as otp_router
 from engipilot_ai.modules.identity.api.v1.rate_limit import limit_public_auth
 from engipilot_ai.modules.identity.api.v1.schemas.change_password import (
