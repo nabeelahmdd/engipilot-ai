@@ -15,7 +15,7 @@ No test is declared passed solely because it exists.
 | REG-01 | P0 | Register valid unique email/password | 201; inactive verification state; Argon2id only; queued verification | A: test_registration_login |
 | REG-02 | P0 | Duplicate normalized email, invalid/weak password, unknown field | Rejected; no duplicate account or unsafe field persisted | A: test_registration_login |
 | REG-03 | P0 | Submit staff flag or privileged field | 422; no privilege escalation | A: registration/profile tests |
-| REG-04 | P0 | Simultaneous signup with same email on separate connections | One account and one accepted registration | P |
+| REG-04 | P0 | Simultaneous signup with same email on separate connections | One account and one accepted registration | N: test_concurrent_normalized_registration |
 | VER-01 | P0 | Verify valid unexpired token | Account email verified; token consumed | A: test_login_api |
 | VER-02 | P0 | Replay, expire or tamper verification token | Reject; no account-state mutation | A: test_registration_login |
 | VER-03 | P1 | Request repeated verification mail | Cooldown, bounded requests, generic response | A: verification tests; re-audit limits |
@@ -24,18 +24,18 @@ No test is declared passed solely because it exists.
 | PWD-03 | P0 | Correct password, unverified email | 403; no session | A: test_login_api |
 | PWD-04 | P0 | Mobile-only account with valid verified number/password | 200; shared session and token contract | A: test_mobile_password |
 | PWD-05 | P0 | Wrong/unknown mobile, disabled/unverified/no password | Generic 401; no session | A: test_mobile_password |
-| PWD-06 | P0 | Password or identity changes during Argon2 verification | Recheck account/version/hash; reject stale proof | P: deterministic race test |
+| PWD-06 | P0 | Password or identity changes during Argon2 verification | Recheck account/version/hash; reject stale proof | N: test_login_rejects_stale_password_proof |
 | PWD-07 | P0 | Distributed guessing across different IPs and identifiers | Account-aware throttle and ingress limits | P |
 | SES-01 | P0 | Issue credentials and inspect database | Hashed refresh/CSRF only; signed short-lived access | A: test_login_api; N: test_identity_concurrency |
 | SES-02 | P0 | Refresh with valid cookie + CSRF | Rotate secret; consume previous credential | A: test_login_api |
 | SES-03 | P0 | Refresh without cookie or with invalid CSRF | 401/403; no rotation | A: test_login_api |
 | SES-04 | P0 | Replay original refresh secret after rotation | Reject and revoke whole device, including replacement | A: test_login_api |
-| SES-05 | P0 | Two simultaneous refreshes of same credential | One rotation; replay revokes device; no usable replacement | N: test_refresh_race[refresh] |
-| SES-06 | P0 | Refresh and logout compete | Logout wins final state; no usable token/session | N: test_refresh_race[logout] |
+| SES-05 | P0 | Two simultaneous refreshes of same credential | One rotation; replay revokes device; no usable replacement | A: test_refresh_race[refresh] |
+| SES-06 | P0 | Refresh and logout compete | Logout wins final state; no usable token/session | A: test_refresh_race[logout] |
 | SES-07 | P0 | Expired/revoked session, disabled account, stale auth version | Access rejected | A: test_auth_state_rejections |
-| SES-08 | P0 | JWT tampering, wrong issuer/audience/kid, expiry, malformed claims | Reject; no authentication | P: audit existing token tests and extend |
+| SES-08 | P0 | JWT tampering, wrong issuer/audience/kid, expiry, malformed claims | Reject; no authentication | N: test_identity_jwt_security |
 | SES-09 | P0 | JWT signing failure inside OTP or initial issuance | Roll back session/proof mutation | A: test_email_otp; test_registration_login |
-| SES-10 | P0 | Account A attempts access to B's session | 401; no cross-account access | N: test_identity_database_constraints |
+| SES-10 | P0 | Account A attempts access to B's session | 401; no cross-account access | A: test_identity_database_constraints |
 | SES-11 | P1 | Logout valid, duplicate, unknown cookie | 204; revoke device; clear cookie | A: test_logout_api |
 | SES-12 | P0 | Logout missing/wrong CSRF | 403; existing session unchanged | A: test_logout_api |
 | PRO-01 | P1 | Read and update own names | 200; safe public fields only | A: test_profile_change_password_api |
@@ -49,14 +49,14 @@ No test is declared passed solely because it exists.
 | REC-06 | P0 | Mobile-only recovery and initial password setup | Proof-bound, one-time flow; revocation | P: feature pending |
 | OTP-01 | P0 | Request email/mobile OTP for verified user | 202; six digits in encrypted queue, HMAC in DB | A: test_email_otp, test_mobile_otp |
 | OTP-02 | P0 | Request for unknown/ineligible user | Same response shape; no delivery | A: OTP tests |
-| OTP-03 | P0 | OTP wrong, five guesses, expired, consumed | Generic 401; durable attempts; no session | A: email OTP; N: test_mobile_otp_boundaries |
-| OTP-04 | P0 | Resend cooldown, hourly cap, superseded challenge | No extra delivery; old code rejected | A: email OTP; N: test_mobile_otp_boundaries |
-| OTP-05 | P0 | Correct OTP, account version changed or disabled | Reject; no session | N: test_mobile_otp_boundaries (mobile); P: email regression |
-| OTP-06 | P0 | Concurrent valid OTP verification | Exactly one success; no duplicate session | N: test_concurrent_mobile_otp; P: email race |
+| OTP-03 | P0 | OTP wrong, five guesses, expired, consumed | Generic 401; durable attempts; no session | A: email OTP; A: test_mobile_otp_boundaries |
+| OTP-04 | P0 | Resend cooldown, hourly cap, superseded challenge | No extra delivery; old code rejected | A: email OTP; A: test_mobile_otp_boundaries |
+| OTP-05 | P0 | Correct OTP, account version changed or disabled | Reject; no session | A: test_mobile_otp_boundaries (mobile); P: email regression |
+| OTP-06 | P0 | Concurrent valid OTP verification | Exactly one success; no duplicate session | A: test_concurrent_mobile_otp; P: email race |
 | OTP-07 | P0 | OTP signup, mobile enrollment and linking | No auto-activation without ownership proof | P: feature pending |
 | OAUTH-01 | P0 | Start Google OAuth | Trusted URL; random state/nonce; PKCE S256 | A: test_social_proof, test_google_transport |
 | OAUTH-02 | P0 | Wrong browser, wrong provider, expired state, replay | Reject; no code exchange | A: test_oauth_transactions |
-| OAUTH-03 | P0 | Two consumers of same OAuth state | One success; encrypted verifier erased | N: test_oauth_state_race |
+| OAUTH-03 | P0 | Two consumers of same OAuth state | One success; encrypted verifier erased | A: test_oauth_state_race |
 | OAUTH-04 | P0 | Wrong signature/issuer/audience/nonce/expiry/subject | Reject provider proof | A: test_social_proof; Apple unit tests |
 | OAUTH-05 | P0 | Google email matches unlinked local account | No automatic linking or login | A: test_google_auth |
 | OAUTH-06 | P0 | Link with current local password and valid provider proof | Unique provider subject bound to local user | A: test_google_auth |
@@ -71,7 +71,7 @@ No test is declared passed solely because it exists.
 | FLAG-03 | P1 | Disable signup only | Existing login/refresh/recovery still available | A: test_auth_features |
 | FLAG-04 | P1 | All supported method combinations | Correct OpenAPI; no unwanted access | P: exhaustive configuration matrix |
 | DB-01 | P0 | Fresh upgrade and Alembic check | All models/migrations aligned | A: CI and test_model_initialization |
-| DB-02 | P0 | Duplicate provider subject/account provider, no identifiers | DB constraint rejects write | N: test_identity_database_constraints |
+| DB-02 | P0 | Duplicate provider subject/account provider, no identifiers | DB constraint rejects write | A: test_identity_database_constraints |
 | DB-03 | P0 | Upgrade from production-like previous schema and downgrade | Data preserved; reversible where supported | P |
 | JOB-01 | P0 | Email/SMS worker normal delivery | Encrypted payload delivered via injected sender | A: email/mobile OTP tests |
 | JOB-02 | P0 | Failed delivery, retries, lease expiry, duplicate worker claims | Bounded retries; stale worker cannot overwrite lease | P: extend existing worker tests |
@@ -102,3 +102,5 @@ exceptions, and re-run the full matrix after provider and policy changes.
 ## Baseline CI evidence
 
 Commit c7053cbdf8585baea7d2884ad5008b69738c341c: [CI run 46439969850](https://github.com/nabeelahmdd/engipilot-ai/actions/runs/46439969850), 119 passed, 6 warnings, 79% combined statement/branch coverage. JUnit and XML report artifact uploaded. This is a historical baseline, not proof that the subsequent commit passed.
+
+Commit d6af94245d4c4797189ecf86cb296a60b05a952e: [CI run 46440718817](https://github.com/nabeelahmdd/engipilot-ai/actions/runs/46440718817), 127 passed, 6 warnings, 80% combined statement/branch coverage; all jobs green. New JWT and password race cases require fresh CI.
