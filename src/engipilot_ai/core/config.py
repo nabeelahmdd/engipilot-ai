@@ -182,7 +182,6 @@ class Settings(BaseSettings):
                 "Twilio SMS credentials and messaging service are required"
             )
 
-
     def validate_google_runtime(self) -> None:
         if not self.google_client_id or not self.google_client_secret:
             raise ValueError("Google client credentials are required")

@@ -148,9 +148,7 @@ async def scenario() -> None:
                             "engipilot_ai.modules.identity.services.sessions.issue_access_token",
                             return_value="google-jwt",
                         ):
-                            logged_in = await client.post(
-                                f"{url}/callback", json=body
-                            )
+                            logged_in = await client.post(f"{url}/callback", json=body)
                         assert logged_in.status_code == 200, logged_in.text
                         assert logged_in.json()["user_uuid"] == str(claims.user_uuid)
                         assert logged_in.json()["access_token"] == "google-jwt"
