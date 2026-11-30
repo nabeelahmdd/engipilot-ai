@@ -77,3 +77,16 @@
   Phone-first support requires coordinated issuance/access/refresh changes.
 - Browser CSRF and refresh cookie contracts remain unchanged. Native issuance
   is internal only. Do not log or serialize internal credential results.
+
+## Email OTP — ENG-011
+
+- Existing active, verified accounts only. Unknown/unverified/disabled users
+  receive the same accepted request shape with a dummy challenge ID.
+- Separate keyed HMAC (not plain hash of six digits) binds code to challenge,
+  email and account authentication version. Use constant-time comparison.
+- Serialize via user lock; bounded guesses and issuance; commit failed guesses
+  before returning generic 401. Roll back successful consumption on issuance error.
+- Expired jobs are not sent by the worker; already claimed mail may be delivered
+  late, but superseded/expired codes cannot authenticate. SMTP is at least once.
+- OTP-only deployments need separately provisioned verified accounts. Do not
+  equate passwordless login with signup or email-ownership recovery.

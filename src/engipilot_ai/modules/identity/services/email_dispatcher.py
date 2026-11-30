@@ -73,6 +73,7 @@ async def dispatch_one(
             )
 
     success = False
+    terminal = False
 
     try:
         token = get_email_payload_cipher().decrypt_token(job.payload)
@@ -93,6 +94,17 @@ async def dispatch_one(
                 f"{token}\n\n"
                 f"This token expires in {get_settings().password_reset_minutes} "
                 "minutes. If you did not request a reset, ignore this email."
+            )
+        elif job.template == "login_email_otp":
+            code, expires = token.split(":")
+            if utcnow().timestamp() >= int(expires):
+                terminal = True
+                raise ValueError("Expired email OTP delivery")
+            subject = "Your CommercePilot AI sign-in code"
+            body = (
+                f"Your sign-in code is {code}.\n\n"
+                "It expires five minutes after the request. "
+                "Never share this code. If you did not request it, ignore this email."
             )
         else:
             raise ValueError("Unsupported email template")
@@ -122,6 +134,7 @@ async def dispatch_one(
                 lease_until=job.lease_until,
                 attempt_count=job.attempt_count,
                 success=success,
+                terminal=terminal,
             )
 
             if not acknowledged:

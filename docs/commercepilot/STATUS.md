@@ -1,10 +1,10 @@
 # CommercePilot AI — Live status
 
 **As of:** 2026-11-30
-**Current phase:** ENG-010 — Shared authentication session issuance
+**Current phase:** ENG-011 — Email OTP authentication
 **Previous PRs:** [PR #10](https://github.com/nabeelahmdd/engipilot-ai/pull/10) and [PR #12](https://github.com/nabeelahmdd/engipilot-ai/pull/12) merged
-**Feature branch:** `feat/ENG-010-shared-session-service`
-**Base:** ENG-009 draft PR #13 (stacked until owner approval)
+**Feature branch:** `feat/ENG-011-email-otp-auth`
+**Base:** ENG-010 draft PR #14 (stacked until owner approval)
 **Previous migration:** PR #9 merged on 2026-11-24
 **Product:** CommercePilot AI (internal `engipilot_ai` names intentionally retained)
 
@@ -138,3 +138,16 @@ discovery remains unconditional.
 - Existing refresh/logout/access policy and browser cookie contract unchanged.
 - Native issuance is internal only; native refresh/login APIs are not added.
 - No migrations or dependencies; pending CI and owner review.
+
+### ENG-011 — email OTP login
+
+- Opt-in existing verified email accounts only; no automatic signup or account
+  activation. OTP-only deployments must provision verified accounts separately.
+- Six digits, 5 minute TTL, 5 guesses per challenge, 60 second resend cooldown,
+  3 challenges per account per rolling hour, plus existing IP rate limits.
+- Opaque challenge ID, separate HMAC key, encrypted expiring outbox payload.
+- User row lock serializes request/verification; failed attempts commit, success
+  consumes proof and issues credentials in one transaction. Account auth version
+  invalidates outstanding challenges after password/security changes.
+- Additive migration; retention cleanup and production ingress limits remain
+  operational requirements. No native HTTP flow or OTP registration yet.
