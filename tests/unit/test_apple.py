@@ -35,7 +35,9 @@ def test_authorization_contract() -> None:
     proof = new_proof()
     url = urlsplit(
         authorization_url(
-            client_id="service", redirect_uri="https://example.com/callback", proof=proof
+            client_id="service",
+            redirect_uri="https://example.com/callback",
+            proof=proof,
         )
     )
     query = parse_qs(url.query)

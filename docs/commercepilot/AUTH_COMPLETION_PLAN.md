@@ -77,3 +77,13 @@ requesting email. Do not assume Google PKCE parameters are supported by Apple.
 Keep feature disabled until browser callback, explicit linking and tests land.
 References: https://developer.apple.com/documentation/signinwithapplerestapi
 and https://developer.apple.com/documentation/signinwithapplerestapi/request-an-authorization-to-the-sign-in-with-apple-server.
+
+## Identity QA gate (2026-11-30)
+
+Maintain [IDENTITY_TEST_MATRIX.md](IDENTITY_TEST_MATRIX.md) for every provider
+and endpoint. Run complete tests with identity statement/branch coverage and
+JUnit evidence in CI. Add independent-connection PostgreSQL concurrency tests
+rather than treating savepoint scenarios as concurrent proof. Keep case status
+accurate: automated, pending implementation, or live-provider validation.
+Review uncovered branches; do not reduce assertions or exclude security paths
+merely to improve the coverage percentage.
