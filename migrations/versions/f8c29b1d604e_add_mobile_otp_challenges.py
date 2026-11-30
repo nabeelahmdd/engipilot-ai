@@ -69,9 +69,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_index(
-        "ix_mobile_otp_delivery", table_name="identity_mobile_otp_challenges"
-    )
+    op.drop_index("ix_mobile_otp_delivery", table_name="identity_mobile_otp_challenges")
     op.drop_index(
         "ix_mobile_otp_user_created", table_name="identity_mobile_otp_challenges"
     )

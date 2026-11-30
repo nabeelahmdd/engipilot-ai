@@ -39,9 +39,7 @@ async def dispatch_one(
                     & (MobileOTPChallenge.lease_until <= now),
                 ),
             )
-            .values(
-                delivery_status="failed", encrypted_payload=None, lease_until=None
-            )
+            .values(delivery_status="failed", encrypted_payload=None, lease_until=None)
         )
         job = await session.scalar(
             select(MobileOTPChallenge)

@@ -75,8 +75,10 @@ class MobileOTPService:
             if user is None or not user.is_active or not has_verified_mobile(user):
                 return challenge_id
             now = utcnow()
-            recent = select(func.count()).select_from(MobileOTPChallenge).where(
-                MobileOTPChallenge.user_id == user.id
+            recent = (
+                select(func.count())
+                .select_from(MobileOTPChallenge)
+                .where(MobileOTPChallenge.user_id == user.id)
             )
             if await session.scalar(
                 recent.where(MobileOTPChallenge.created_at > now - OTP_COOLDOWN)
