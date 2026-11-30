@@ -5,8 +5,10 @@ from engipilot_ai.modules.identity.models import (
     AuthSession,
     EmailOTPChallenge,
     MobileOTPChallenge,
+    OAuthTransaction,
     OneTimeToken,
     RefreshCredential,
+    SocialIdentity,
     User,
 )
 
@@ -18,4 +20,6 @@ __all__ = [
     "MobileOTPChallenge",
     "RefreshCredential",
     "OneTimeToken",
+    "OAuthTransaction",
+    "SocialIdentity",
 ]

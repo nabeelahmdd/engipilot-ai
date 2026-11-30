@@ -45,3 +45,10 @@ make live paid calls or expose credentials; report these as owner-dependent
 blockers until evidence exists. Human approval and merge are separate.
 Catalog/cart/orders and agentic AI remain later product phases; this plan
 covers the current identity/authentication phase.
+
+## ENG-014 stage 2
+
+Add provider-bound persisted OAuth proof and unique social identity storage.
+State is consumed atomically before external exchange; a failed exchange needs
+new authorization. Verifiers are encrypted and erased on consumption. The
+feature stays disabled until full HTTP/session/linking integration passes CI.
