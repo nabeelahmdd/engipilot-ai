@@ -37,3 +37,8 @@ def require_password_auth() -> None:
     features = get_settings().auth
     if not (features.email_password or features.mobile_password):
         raise AuthFeatureDisabled("Password authentication is disabled")
+
+
+def require_google() -> None:
+    if not get_settings().auth.google:
+        raise AuthFeatureDisabled("Google authentication is disabled")

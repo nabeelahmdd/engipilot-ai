@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from engipilot_ai.core.config import AuthFeatures, get_settings
 from engipilot_ai.core.database import get_db_session
 from engipilot_ai.modules.identity.api.v1.dependencies import AuthClaims
+from engipilot_ai.modules.identity.api.v1.google_routes import router as google_router
 from engipilot_ai.modules.identity.api.v1.mobile_otp_routes import (
     router as mobile_otp_router,
 )
@@ -518,6 +519,8 @@ def build_identity_router(features: AuthFeatures) -> APIRouter:
     """Build a fresh route graph from the validated startup settings."""
     router = APIRouter(prefix="/auth", tags=["Authentication"])
     router.include_router(shared_router)
+    if features.google:
+        router.include_router(google_router)
     if features.mobile_password:
         router.include_router(mobile_password_router)
     if features.email_password or features.mobile_password:

@@ -4,6 +4,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from cryptography.fernet import Fernet
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
@@ -50,7 +51,6 @@ class AuthFeatures(BaseModel):
         unsupported = [
             name
             for name, enabled in (
-                ("google", self.google),
                 ("apple", self.apple),
                 ("github", self.github),
             )
@@ -65,6 +65,7 @@ class AuthFeatures(BaseModel):
             or self.email_otp
             or self.mobile_password
             or self.mobile_otp
+            or self.google
         ):
             raise ValueError("No implemented authentication method is enabled")
 
@@ -113,6 +114,10 @@ class Settings(BaseSettings):
     )
     email_outbox_key: SecretStr | None = None
     email_otp_hmac_key: SecretStr | None = None
+    oauth_state_key: SecretStr | None = None
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    google_redirect_uri: str | None = None
     mobile_otp_hmac_key: SecretStr | None = None
     sms_outbox_key: SecretStr | None = None
     twilio_account_sid: str | None = None
@@ -134,6 +139,8 @@ class Settings(BaseSettings):
 
     def validate_auth_runtime(self) -> None:
         self.auth.validate_runtime_support()
+        if self.auth.google:
+            self.validate_google_runtime()
         if self.auth.mobile_otp:
             self.validate_mobile_otp_runtime()
         if not self.auth.email_otp:
@@ -174,6 +181,37 @@ class Settings(BaseSettings):
             raise ValueError(
                 "Twilio SMS credentials and messaging service are required"
             )
+
+
+    def validate_google_runtime(self) -> None:
+        if not self.google_client_id or not self.google_client_secret:
+            raise ValueError("Google client credentials are required")
+        if not self.google_client_secret.get_secret_value():
+            raise ValueError("Google client secret is required")
+        if self.oauth_state_key is None:
+            raise ValueError("OAUTH_STATE_KEY is required")
+        try:
+            Fernet(self.oauth_state_key.get_secret_value().encode("ascii"))
+        except (ValueError, UnicodeEncodeError) as exc:
+            raise ValueError("Invalid OAUTH_STATE_KEY") from exc
+        redirect = urlsplit(self.google_redirect_uri or "")
+        if (
+            not redirect.hostname
+            or redirect.username is not None
+            or redirect.password is not None
+            or redirect.fragment
+            or redirect.query
+            or not redirect.path
+            or (
+                redirect.scheme != "https"
+                and not (
+                    self.app_env in ("local", "test")
+                    and redirect.scheme == "http"
+                    and redirect.hostname in ("localhost", "127.0.0.1", "::1")
+                )
+            )
+        ):
+            raise ValueError("Google redirect URI must be an exact trusted URL")
 
 
 @lru_cache

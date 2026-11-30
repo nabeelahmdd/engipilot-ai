@@ -52,3 +52,12 @@ Add provider-bound persisted OAuth proof and unique social identity storage.
 State is consumed atomically before external exchange; a failed exchange needs
 new authorization. Verifiers are encrypted and erased on consumption. The
 feature stays disabled until full HTTP/session/linking integration passes CI.
+
+## ENG-014 stage 3
+
+Google login only for previously explicitly linked accounts. Link initiation
+requires current password plus a valid local bearer session; completion is
+bound to that exact account, session and auth version and requires provider
+proof. No email matching auto-link or implicit signup. Frontend callback
+receives code/state, posts them to the matching API and clears the URL; it
+must retain or refresh the local bearer for linking. Google is opt-in.

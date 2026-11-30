@@ -39,7 +39,11 @@ class ConsumedOAuth:
 
 
 async def start_transaction(
-    session: AsyncSession, *, provider: Provider, cipher: Fernet
+    session: AsyncSession,
+    *,
+    provider: Provider,
+    cipher: Fernet,
+    binding: str = "login",
 ) -> StartedOAuth:
     proof = new_proof()
     browser_secret = secrets.token_urlsafe(32)
@@ -50,7 +54,9 @@ async def start_transaction(
                 state_digest=proof_digest(proof.state),
                 browser_digest=proof_digest(browser_secret),
                 nonce_digest=proof_digest(proof.nonce),
-                encrypted_verifier=cipher.encrypt(proof.verifier.encode("ascii")),
+                encrypted_verifier=cipher.encrypt(
+                    f"{proof.verifier}:{binding}".encode("ascii")
+                ),
                 expires_at=utcnow() + timedelta(seconds=OAUTH_TTL_SECONDS),
             )
         )
@@ -64,6 +70,7 @@ async def consume_transaction(
     state: str,
     browser_secret: str,
     cipher: Fernet,
+    binding: str = "login",
 ) -> ConsumedOAuth:
     if not 1 <= len(state) <= 128 or not 1 <= len(browser_secret) <= 128:
         raise InvalidOAuthTransaction()
@@ -87,8 +94,11 @@ async def consume_transaction(
         ):
             raise InvalidOAuthTransaction()
         try:
-            verifier = cipher.decrypt(record.encrypted_verifier).decode("ascii")
-        except (InvalidToken, UnicodeError) as exc:
+            payload = cipher.decrypt(record.encrypted_verifier).decode("ascii")
+            verifier, stored_binding = payload.split(":", 1)
+            if stored_binding != binding:
+                raise InvalidOAuthTransaction()
+        except (InvalidToken, UnicodeError, ValueError) as exc:
             raise InvalidOAuthTransaction() from exc
         result = ConsumedOAuth(verifier=verifier, nonce_digest=record.nonce_digest)
         record.consumed_at = now
