@@ -123,7 +123,6 @@ class Settings(BaseSettings):
     smtp_use_ssl: bool = False
     email_worker_poll_seconds: float = Field(default=2.0, ge=0.2, le=60)
 
-
     def validate_auth_runtime(self) -> None:
         self.auth.validate_runtime_support()
         if not self.auth.email_otp:

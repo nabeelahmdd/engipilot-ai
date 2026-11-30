@@ -12,9 +12,7 @@ from engipilot_ai.modules.identity.models.email_outbox import EmailOutbox
 
 class EmailOTPRepository:
     @staticmethod
-    async def recent_count(
-        session: AsyncSession, user_id: int, since: datetime
-    ) -> int:
+    async def recent_count(session: AsyncSession, user_id: int, since: datetime) -> int:
         return (
             await session.scalar(
                 select(func.count())
@@ -42,9 +40,7 @@ class EmailOTPRepository:
         )
 
     @staticmethod
-    async def supersede(
-        session: AsyncSession, user_id: int, now: datetime
-    ) -> None:
+    async def supersede(session: AsyncSession, user_id: int, now: datetime) -> None:
         await session.execute(
             update(EmailOTPChallenge)
             .where(

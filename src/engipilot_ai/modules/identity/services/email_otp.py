@@ -14,7 +14,10 @@ from engipilot_ai.modules.identity.models.email_otp import EmailOTPChallenge
 from engipilot_ai.modules.identity.otp_repository import EmailOTPRepository
 from engipilot_ai.modules.identity.repository import IdentityRepository
 from engipilot_ai.modules.identity.services.registration import normalize_email
-from engipilot_ai.modules.identity.services.sessions import SessionResult, SessionService
+from engipilot_ai.modules.identity.services.sessions import (
+    SessionResult,
+    SessionService,
+)
 from engipilot_ai.modules.identity.tokens import utcnow
 
 OTP_TTL = timedelta(minutes=5)
@@ -28,9 +31,7 @@ class InvalidEmailOTP(Exception):
     """Invalid, expired, exhausted or superseded challenge."""
 
 
-def code_mac(
-    challenge_id: uuid.UUID, email: str, auth_version: int, code: str
-) -> str:
+def code_mac(challenge_id: uuid.UUID, email: str, auth_version: int, code: str) -> str:
     key = get_settings().email_otp_hmac_key
     if key is None:
         raise RuntimeError("EMAIL_OTP_HMAC_KEY is not configured")
@@ -78,7 +79,9 @@ class EmailOTPService:
                     uuid=challenge_id,
                     user_id=user.id,
                     auth_version=user.auth_version,
-                    code_mac=code_mac(challenge_id, normalized, user.auth_version, code),
+                    code_mac=code_mac(
+                        challenge_id, normalized, user.auth_version, code
+                    ),
                     attempts=0,
                     expires_at=expiry,
                     created_at=now,
