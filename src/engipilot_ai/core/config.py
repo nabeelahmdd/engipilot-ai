@@ -169,7 +169,9 @@ class Settings(BaseSettings):
             or self.twilio_auth_token is None
             or not self.twilio_auth_token.get_secret_value()
         ):
-            raise ValueError("Twilio SMS credentials and messaging service are required")
+            raise ValueError(
+                "Twilio SMS credentials and messaging service are required"
+            )
 
 
 @lru_cache

@@ -46,7 +46,9 @@ def code_mac(challenge_id: uuid.UUID, mobile: str, version: int, code: str) -> s
     key = get_settings().mobile_otp_hmac_key
     if key is None:
         raise RuntimeError("MOBILE_OTP_HMAC_KEY is required")
-    return otp_mac(key.get_secret_value(), "mobile", challenge_id, mobile, version, code)
+    return otp_mac(
+        key.get_secret_value(), "mobile", challenge_id, mobile, version, code
+    )
 
 
 async def locked_user(session: AsyncSession, mobile: str) -> User | None:

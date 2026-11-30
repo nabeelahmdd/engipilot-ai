@@ -7,7 +7,9 @@ from engipilot_ai.main import create_app
 from engipilot_ai.modules.identity.account_policy import normalize_mobile
 
 
-@pytest.mark.parametrize("value", ["1234567890", "+01", "+１２３４５６７８９", "+1 2025550123"])
+@pytest.mark.parametrize(
+    "value", ["1234567890", "+01", "+１２３４５６７８９", "+1 2025550123"]
+)
 def test_mobile_requires_canonical_international_syntax(value: str) -> None:
     with pytest.raises(ValueError):
         normalize_mobile(value)
