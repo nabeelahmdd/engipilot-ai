@@ -104,3 +104,5 @@ exceptions, and re-run the full matrix after provider and policy changes.
 Commit c7053cbdf8585baea7d2884ad5008b69738c341c: [CI run 46439969850](https://github.com/nabeelahmdd/engipilot-ai/actions/runs/46439969850), 119 passed, 6 warnings, 79% combined statement/branch coverage. JUnit and XML report artifact uploaded. This is a historical baseline, not proof that the subsequent commit passed.
 
 Commit d6af94245d4c4797189ecf86cb296a60b05a952e: [CI run 46440718817](https://github.com/nabeelahmdd/engipilot-ai/actions/runs/46440718817), 127 passed, 6 warnings, 80% combined statement/branch coverage; all jobs green. New JWT and password race cases require fresh CI.
+
+Exact head 415c15c5de33c715d9ed38098bb3c18c9a92fbb6: CI run 46442223785 passed, 158 tests, 6 warnings, 81% combined identity coverage. Apple fixed-origin token exchange and JWKS transport added with offline tests; callback, configuration and linking remain pending. Apple stays disabled.

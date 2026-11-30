@@ -87,3 +87,5 @@ rather than treating savepoint scenarios as concurrent proof. Keep case status
 accurate: automated, pending implementation, or live-provider validation.
 Review uncovered branches; do not reduce assertions or exclude security paths
 merely to improve the coverage percentage.
+
+Exact head 415c15c5de33c715d9ed38098bb3c18c9a92fbb6: CI run 46442223785 passed, 158 tests, 6 warnings, 81% combined identity coverage. Apple fixed-origin token exchange and JWKS transport added with offline tests; callback, configuration and linking remain pending. Apple stays disabled.
