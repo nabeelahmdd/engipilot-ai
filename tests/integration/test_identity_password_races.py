@@ -20,7 +20,10 @@ from engipilot_ai.modules.identity.passwords import (
     verify_password_async,
 )
 from engipilot_ai.modules.identity.repository import IdentityRepository
-from engipilot_ai.modules.identity.services.login import InvalidCredentials, LoginService
+from engipilot_ai.modules.identity.services.login import (
+    InvalidCredentials,
+    LoginService,
+)
 from engipilot_ai.modules.identity.services.registration import (
     EmailAlreadyRegistered,
     RegistrationResult,
