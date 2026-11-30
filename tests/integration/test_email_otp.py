@@ -107,9 +107,11 @@ async def verify_otp_lifecycle() -> None:
                             select(EmailOutbox).where(EmailOutbox.user_id == user_id)
                         )
                         assert row is not None and outbox is not None
-                        code = get_email_payload_cipher().decrypt_token(
-                            outbox.encrypted_payload
-                        ).split(":")[0]
+                        code = (
+                            get_email_payload_cipher()
+                            .decrypt_token(outbox.encrypted_payload)
+                            .split(":")[0]
+                        )
                         assert len(code) == 6
                         assert len(row.code_mac) == 64 and row.code_mac != code
                         assert code.encode() not in outbox.encrypted_payload
@@ -190,9 +192,11 @@ async def verify_otp_lifecycle() -> None:
                             )
                         )
                         assert outbox is not None
-                        second_code = get_email_payload_cipher().decrypt_token(
-                            outbox.encrypted_payload
-                        ).split(":")[0]
+                        second_code = (
+                            get_email_payload_cipher()
+                            .decrypt_token(outbox.encrypted_payload)
+                            .split(":")[0]
+                        )
                     wrong = "000000" if second_code != "000000" else "111111"
                     for _ in range(5):
                         async with factory() as session:
@@ -233,11 +237,14 @@ async def verify_otp_lifecycle() -> None:
                     async with factory() as session:
                         fourth = await EmailOTPService.request(session, email=email)
                     async with factory() as session:
-                        assert await session.scalar(
-                            select(EmailOTPChallenge).where(
-                                EmailOTPChallenge.uuid == fourth
+                        assert (
+                            await session.scalar(
+                                select(EmailOTPChallenge).where(
+                                    EmailOTPChallenge.uuid == fourth
+                                )
                             )
-                        ) is None
+                            is None
+                        )
                         with pytest.raises(InvalidEmailOTP):
                             # Use a fresh session because the SELECT autobegins.
                             async with factory() as verification:
