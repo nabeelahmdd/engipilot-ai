@@ -41,6 +41,21 @@ class IdentityRepository:
         return await session.scalar(statement)
 
     @staticmethod
+    async def get_user_by_mobile(session: AsyncSession, mobile: str) -> User | None:
+        return await session.scalar(select(User).where(User.mobile == mobile))
+
+    @staticmethod
+    async def get_user_by_mobile_for_update(
+        session: AsyncSession, mobile: str
+    ) -> User | None:
+        return await session.scalar(
+            select(User)
+            .where(User.mobile == mobile)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+
+    @staticmethod
     async def get_user_by_uuid(
         session: AsyncSession,
         user_uuid: uuid.UUID,

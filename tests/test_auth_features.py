@@ -18,7 +18,7 @@ from engipilot_ai.modules.identity.services.registration import RegistrationServ
 
 @pytest.mark.parametrize(
     "method",
-    ["mobile_password", "google", "apple", "github"],
+    ["google", "apple", "github"],
 )
 def test_startup_rejects_unimplemented_provider(
     monkeypatch: pytest.MonkeyPatch, method: str

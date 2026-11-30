@@ -50,7 +50,6 @@ class AuthFeatures(BaseModel):
         unsupported = [
             name
             for name, enabled in (
-                ("mobile_password", self.mobile_password),
                 ("google", self.google),
                 ("apple", self.apple),
                 ("github", self.github),
@@ -61,7 +60,12 @@ class AuthFeatures(BaseModel):
             raise ValueError(
                 "Authentication methods are not implemented: " + ", ".join(unsupported)
             )
-        if not (self.email_password or self.email_otp or self.mobile_otp):
+        if not (
+            self.email_password
+            or self.email_otp
+            or self.mobile_password
+            or self.mobile_otp
+        ):
             raise ValueError("No implemented authentication method is enabled")
 
 
