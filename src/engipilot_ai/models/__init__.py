@@ -4,6 +4,7 @@ from engipilot_ai.modules.identity.models import (
     AuthRateBucket,
     AuthSession,
     EmailOTPChallenge,
+    MobileOTPChallenge,
     OneTimeToken,
     RefreshCredential,
     User,
@@ -14,6 +15,7 @@ __all__ = [
     "AuthRateBucket",
     "AuthSession",
     "EmailOTPChallenge",
+    "MobileOTPChallenge",
     "RefreshCredential",
     "OneTimeToken",
 ]

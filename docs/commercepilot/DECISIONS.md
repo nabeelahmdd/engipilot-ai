@@ -90,3 +90,16 @@
   late, but superseded/expired codes cannot authenticate. SMTP is at least once.
 - OTP-only deployments need separately provisioned verified accounts. Do not
   equate passwordless login with signup or email-ownership recovery.
+
+## Mobile OTP — ENG-012
+
+- Require canonical E.164 identifiers; no implicit region or legacy number rewrite.
+- Existing verified mobile accounts only; enrollment and signup are separate.
+- Preserve email OTP MAC format; use shared policy with channel-separated keys.
+- Shared session issuance validates the actual proof channel. Existing sessions
+  require at least one verified identity; identity changes must revoke sessions
+  and increment auth_version. Email/password and email recovery remain email-only.
+- SMS challenge doubles as the durable delivery record; use expiring leases,
+  bounded retry, encrypted payload, terminal payload clearing and no code logs.
+- SMS is vulnerable to SIM swaps and is not phishing-resistant MFA. Do not use
+  this flow as a substitute for stronger staff authentication.

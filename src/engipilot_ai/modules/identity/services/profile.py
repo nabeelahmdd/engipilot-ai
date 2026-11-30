@@ -2,6 +2,7 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from engipilot_ai.modules.identity.account_policy import has_verified_identity
 from engipilot_ai.modules.identity.models.user import User
 from engipilot_ai.modules.identity.repository import IdentityRepository
 from engipilot_ai.modules.identity.services.authentication import (
@@ -35,7 +36,7 @@ class ProfileService:
                 user is None
                 or user.uuid != claims.user_uuid
                 or not user.is_active
-                or not user.is_email_verified
+                or not has_verified_identity(user)
                 or user.auth_version != claims.auth_version
             ):
                 raise AuthenticationRejected(AuthRejectionReason.TOKEN_VERSION_MISMATCH)

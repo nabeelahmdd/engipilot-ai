@@ -1,10 +1,10 @@
 # CommercePilot AI — Live status
 
 **As of:** 2026-11-30
-**Current phase:** ENG-011 — Email OTP authentication
+**Current phase:** ENG-012 — Mobile OTP authentication
 **Previous PRs:** [PR #10](https://github.com/nabeelahmdd/engipilot-ai/pull/10) and [PR #12](https://github.com/nabeelahmdd/engipilot-ai/pull/12) merged
-**Feature branch:** `feat/ENG-011-email-otp-auth`
-**Base:** ENG-010 draft PR #14 (stacked until owner approval)
+**Feature branch:** `feat/ENG-012-mobile-otp-auth`
+**Base:** ENG-011 draft PR #15 (stacked until owner approval)
 **Previous migration:** PR #9 merged on 2026-11-24
 **Product:** CommercePilot AI (internal `engipilot_ai` names intentionally retained)
 
@@ -151,3 +151,13 @@ discovery remains unconditional.
   invalidates outstanding challenges after password/security changes.
 - Additive migration; retention cleanup and production ingress limits remain
   operational requirements. No native HTTP flow or OTP registration yet.
+
+### ENG-012 — mobile OTP
+
+- Existing active verified E.164 mobile accounts only; no implicit registration.
+- Shared OTP policy and channel-separated HMAC; independent SMS encryption key.
+- Durable SMS dispatch with leases, expiry, bounded retries and Twilio adapter.
+- Session issuance checks the actual proof channel; access, refresh and profile
+  accept either verified identity. Email/password still requires verified email.
+- Run the dedicated worker with `python -m engipilot_ai.modules.identity.services.sms_worker`.
+- No live SMS delivery tested; configure Twilio sender/region compliance first.

@@ -21,3 +21,8 @@ def require_public_registration() -> None:
 def require_email_otp() -> None:
     if not get_settings().auth.email_otp:
         raise AuthFeatureDisabled("Email OTP authentication is disabled")
+
+
+def require_mobile_otp() -> None:
+    if not get_settings().auth.mobile_otp:
+        raise AuthFeatureDisabled("Mobile OTP authentication is disabled")

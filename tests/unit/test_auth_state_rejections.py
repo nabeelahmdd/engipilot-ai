@@ -101,6 +101,8 @@ def test_unverified_email_rejects_existing_session() -> None:
         user = SimpleNamespace(
             is_active=True,
             is_email_verified=False,
+            is_mobile_verified=False,
+            mobile=None,
             auth_version=1,
         )
 
