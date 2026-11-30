@@ -16,20 +16,22 @@ GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 MAX_RESPONSE_BYTES = 256 * 1024
 
 
-def authorization_url(
-    *, client_id: str, redirect_uri: str, proof: OAuthProof
-) -> str:
-    return GOOGLE_AUTH_URL + "?" + urlencode(
-        {
-            "client_id": client_id,
-            "redirect_uri": redirect_uri,
-            "response_type": "code",
-            "scope": "openid email",
-            "state": proof.state,
-            "nonce": proof.nonce,
-            "code_challenge": pkce_challenge(proof.verifier),
-            "code_challenge_method": "S256",
-        }
+def authorization_url(*, client_id: str, redirect_uri: str, proof: OAuthProof) -> str:
+    return (
+        GOOGLE_AUTH_URL
+        + "?"
+        + urlencode(
+            {
+                "client_id": client_id,
+                "redirect_uri": redirect_uri,
+                "response_type": "code",
+                "scope": "openid email",
+                "state": proof.state,
+                "nonce": proof.nonce,
+                "code_challenge": pkce_challenge(proof.verifier),
+                "code_challenge_method": "S256",
+            }
+        )
     )
 
 
