@@ -27,6 +27,7 @@ from engipilot_ai.modules.identity.services.sessions import (
 )
 from engipilot_ai.modules.identity.tokens import utcnow
 
+
 class InvalidEmailOTP(Exception):
     """Invalid, expired, exhausted or superseded challenge."""
 

@@ -149,8 +149,10 @@ async def scenario() -> None:
                         auth_version=1,
                     )
                     async with factory() as session:
-                        current = await AuthenticationService.require_authenticated_user(
-                            session, claims
+                        current = (
+                            await AuthenticationService.require_authenticated_user(
+                                session, claims
+                            )
                         )
                         assert current.email is None
                         assert current.is_mobile_verified
