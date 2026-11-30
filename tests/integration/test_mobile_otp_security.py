@@ -124,11 +124,14 @@ async def boundaries(case: str) -> None:
                         # Immediate retry returns a dummy ID, never queues again.
                         dummy = await request_code(factory, mobile)
                         async with factory() as session:
-                            assert await session.scalar(
-                                select(MobileOTPChallenge).where(
-                                    MobileOTPChallenge.uuid == dummy
+                            assert (
+                                await session.scalar(
+                                    select(MobileOTPChallenge).where(
+                                        MobileOTPChallenge.uuid == dummy
+                                    )
                                 )
-                            ) is None
+                                is None
+                            )
                         if case == "quota":
                             async with factory() as session, session.begin():
                                 row = await session.scalar(
@@ -150,11 +153,14 @@ async def boundaries(case: str) -> None:
                                 row.created_at = utcnow() - timedelta(seconds=61)
                             fourth = await request_code(factory, mobile)
                             async with factory() as session:
-                                assert await session.scalar(
-                                    select(MobileOTPChallenge).where(
-                                        MobileOTPChallenge.uuid == fourth
+                                assert (
+                                    await session.scalar(
+                                        select(MobileOTPChallenge).where(
+                                            MobileOTPChallenge.uuid == fourth
+                                        )
                                     )
-                                ) is None
+                                    is None
+                                )
 
                 await reject(factory, mobile, challenge_id, code)
                 async with factory() as session:
