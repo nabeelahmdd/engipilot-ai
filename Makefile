@@ -47,3 +47,9 @@ email-worker:
 
 email-once:
 	uv run --locked python -m engipilot_ai.modules.identity.services.email_dispatcher
+
+
+.PHONY: signup-otp-worker
+
+signup-otp-worker:
+	uv run --locked python -m engipilot_ai.modules.identity.services.signup_otp_worker

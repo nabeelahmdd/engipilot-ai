@@ -8,6 +8,7 @@ from engipilot_ai.modules.identity.models import (
     OAuthTransaction,
     OneTimeToken,
     RefreshCredential,
+    SignupOTPChallenge,
     SocialIdentity,
     User,
 )
@@ -22,4 +23,5 @@ __all__ = [
     "OneTimeToken",
     "OAuthTransaction",
     "SocialIdentity",
+    "SignupOTPChallenge",
 ]

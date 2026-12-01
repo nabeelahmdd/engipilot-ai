@@ -89,3 +89,51 @@ Review uncovered branches; do not reduce assertions or exclude security paths
 merely to improve the coverage percentage.
 
 Exact head 415c15c5de33c715d9ed38098bb3c18c9a92fbb6: CI run 46442223785 passed, 158 tests, 6 warnings, 81% combined identity coverage. Apple fixed-origin token exchange and JWKS transport added with offline tests; callback, configuration and linking remain pending. Apple stays disabled.
+
+## Owner priority revision — 2026-12-01
+
+Defer unfinished Apple/GitHub and live social-provider setup. Preserve existing
+code and tests. Prioritize ENG-017 OTP registration, ENG-018 RBAC, ENG-019
+independent package installation, then relevant hardening and final QA.
+
+ENG-017 stage 1: separate signup-purpose challenge table and service, no user
+created until proof succeeds, bounded identifier sends and guesses, encrypted
+delivery payloads, PostgreSQL transaction advisory lock per normalized
+identifier, uniqueness conflict fails closed without modifying an account.
+Provider and public-registration flags both required. Do not expose routes
+until delivery worker and end-to-end tests are implemented. Add migration
+and preserve database schema checks.
+
+ENG-018: generic roles, permissions and role assignments; least privilege,
+server-side permission checks, audited trusted assignment/revocation, no
+self-promotion, live permission state and privilege tests.
+
+ENG-019: build a versioned independent wheel with owned migrations and
+injectable configuration/database adapters; isolate domain models from host
+apps, document worker lifecycle and install into two isolated FastAPI
+applications (password and OTP). Verify package installs, migrations and API
+flows in CI. Never share signing keys or database credentials across unrelated
+deployments. No PyPI publication without separate approval.
+
+ENG-017 stage 2: expose signup request/verify only when public registration and
+corresponding OTP method are enabled. Run `make signup-otp-worker` separately
+from login OTP workers. Registration request accepts only the identifier;
+verification creates a passwordless account and a browser session atomically.
+No implicit signup through existing login endpoints. Live providers remain
+configuration-dependent; tests inject delivery adapters.
+
+## Standalone repository release decision
+
+Owner requested a separate repository for the reusable Identity product. Proposed
+private repository `nabeelahmdd/fastapi-identity`, distribution name
+`fastapi-identity` (private distribution initially), import `fastapi_identity`.
+No public publication or package-name reservation implied. Complete and test
+OTP signup and RBAC in the current stack; extract only identity source, owned
+migrations, worker entrypoints, tests, examples and necessary CI configuration
+into the separate repository. Do not transfer commerce domain code, environment
+files, credentials, customer data, or unrelated application history. Preserve
+existing CommercePilot code until the standalone package passes tests and a
+separate integration PR replaces it with a pinned private package dependency.
+Each application gets isolated DB, issuer/audience, encryption and signing keys.
+The separate repository must exist and be accessible to the GitHub connection
+before transfer; repository creation is not exposed by the current connector.

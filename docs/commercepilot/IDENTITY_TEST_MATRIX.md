@@ -106,3 +106,15 @@ Commit c7053cbdf8585baea7d2884ad5008b69738c341c: [CI run 46439969850](https://gi
 Commit d6af94245d4c4797189ecf86cb296a60b05a952e: [CI run 46440718817](https://github.com/nabeelahmdd/engipilot-ai/actions/runs/46440718817), 127 passed, 6 warnings, 80% combined statement/branch coverage; all jobs green. New JWT and password race cases require fresh CI.
 
 Exact head 415c15c5de33c715d9ed38098bb3c18c9a92fbb6: CI run 46442223785 passed, 158 tests, 6 warnings, 81% combined identity coverage. Apple fixed-origin token exchange and JWKS transport added with offline tests; callback, configuration and linking remain pending. Apple stays disabled.
+
+### ENG-017 planned registration-specific cases
+
+| ID | Priority | Scenario | Expected result | Status |
+|---|---|---|---|---|
+| OTP-S01 | P0 | New email/mobile requests signup code | No user row; encrypted signup-purpose code only | N: foundation |
+| OTP-S02 | P0 | Verify new identifier with correct code | Verified non-staff user, session and consumed proof in one transaction | N: foundation |
+| OTP-S03 | P0 | Existing unverified/verified account or signup race | Generic rejection; no overwrite or activation | N: foundation |
+| OTP-S04 | P0 | Wrong code, exhaustion, expiry, replay, cross-purpose proof | No account/session; attempt counter durable | N: foundation |
+| OTP-S05 | P0 | Concurrent requests and verify operations | Bounded sends; only one account/session | P: race tests |
+| OTP-S06 | P0 | Delivery retries, worker disabled or expired challenge | Bounded encrypted queue; no stale code accepted | P: worker integration |
+| OTP-S07 | P0 | Signup disabled or provider disabled | Route absent, service rejects before DB operations | P: API tests |

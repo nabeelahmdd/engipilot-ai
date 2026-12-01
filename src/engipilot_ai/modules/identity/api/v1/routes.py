@@ -47,6 +47,10 @@ from engipilot_ai.modules.identity.api.v1.schemas.verification import (
     VerifyEmailRequest,
     VerifyEmailResponse,
 )
+from engipilot_ai.modules.identity.api.v1.signup_otp_routes import (
+    email_signup_router,
+    mobile_signup_router,
+)
 from engipilot_ai.modules.identity.services import (
     AccountDisabled,
     EmailAlreadyRegistered,
@@ -529,6 +533,10 @@ def build_identity_router(features: AuthFeatures) -> APIRouter:
         router.include_router(mobile_otp_router)
     if features.email_otp:
         router.include_router(otp_router)
+        if features.public_registration:
+            router.include_router(email_signup_router)
+    if features.mobile_otp and features.public_registration:
+        router.include_router(mobile_signup_router)
     if features.email_password:
         router.include_router(password_router)
         if features.public_registration:
