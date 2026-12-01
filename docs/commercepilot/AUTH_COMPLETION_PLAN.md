@@ -61,3 +61,31 @@ bound to that exact account, session and auth version and requires provider
 proof. No email matching auto-link or implicit signup. Frontend callback
 receives code/state, posts them to the matching API and clears the URL; it
 must retain or refresh the local bearer for linking. Google is opt-in.
+
+## ENG-014 evidence
+
+Exact head 8e00ae643c13324263472accaa9699fc6ad40c3c: CI run 46416557533 (113 passed, 6 warnings),
+Python, PostgreSQL, migrations, schema, web and both Docker builds green.
+Provider exchange mocked; live Google credentials and registered callback
+remain unvalidated. Draft PR #18 remains unmerged.
+
+## ENG-015 stage 1
+
+Apple signed client secret and provider-specific identity verification.
+Apple web authorization requires HTTPS registered domain and form_post when
+requesting email. Do not assume Google PKCE parameters are supported by Apple.
+Keep feature disabled until browser callback, explicit linking and tests land.
+References: https://developer.apple.com/documentation/signinwithapplerestapi
+and https://developer.apple.com/documentation/signinwithapplerestapi/request-an-authorization-to-the-sign-in-with-apple-server.
+
+## Identity QA gate (2026-11-30)
+
+Maintain [IDENTITY_TEST_MATRIX.md](IDENTITY_TEST_MATRIX.md) for every provider
+and endpoint. Run complete tests with identity statement/branch coverage and
+JUnit evidence in CI. Add independent-connection PostgreSQL concurrency tests
+rather than treating savepoint scenarios as concurrent proof. Keep case status
+accurate: automated, pending implementation, or live-provider validation.
+Review uncovered branches; do not reduce assertions or exclude security paths
+merely to improve the coverage percentage.
+
+Exact head 415c15c5de33c715d9ed38098bb3c18c9a92fbb6: CI run 46442223785 passed, 158 tests, 6 warnings, 81% combined identity coverage. Apple fixed-origin token exchange and JWKS transport added with offline tests; callback, configuration and linking remain pending. Apple stays disabled.
