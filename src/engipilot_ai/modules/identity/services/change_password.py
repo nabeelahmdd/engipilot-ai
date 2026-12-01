@@ -2,7 +2,10 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from engipilot_ai.modules.identity.features import require_email_password
+from engipilot_ai.core.config import get_settings
+from engipilot_ai.modules.identity.account_policy import has_verified_mobile
+from engipilot_ai.modules.identity.features import require_password_auth
+from engipilot_ai.modules.identity.models.user import User
 from engipilot_ai.modules.identity.passwords import (
     MAX_PASSWORD_LENGTH,
     hash_password_async,
@@ -26,6 +29,14 @@ class InvalidNewPassword(ValueError):
     """New password violates the policy or repeats the existing one."""
 
 
+def password_identity_enabled(user: User) -> bool:
+    features = get_settings().auth
+    return bool(
+        (features.email_password and user.is_email_verified)
+        or (features.mobile_password and has_verified_mobile(user))
+    )
+
+
 class ChangePasswordService:
     @staticmethod
     async def change_password(
@@ -36,7 +47,7 @@ class ChangePasswordService:
         new_password: str,
     ) -> None:
         """Verify old password, rotate hash, and invalidate all sessions."""
-        require_email_password()
+        require_password_auth()
         if not current_password or len(current_password) > MAX_PASSWORD_LENGTH:
             raise InvalidCurrentPassword()
 
@@ -52,6 +63,8 @@ class ChangePasswordService:
                 claims,
             )
             user_id = user.id
+            if not password_identity_enabled(user):
+                raise InvalidCurrentPassword()
             previous_hash = user.password_hash
 
         if previous_hash is None or not await verify_password_async(
@@ -79,7 +92,7 @@ class ChangePasswordService:
                 or locked.id != user_id
                 or locked.uuid != claims.user_uuid
                 or not locked.is_active
-                or not locked.is_email_verified
+                or not password_identity_enabled(locked)
                 or locked.auth_version != claims.auth_version
                 or locked.password_hash != previous_hash
             ):

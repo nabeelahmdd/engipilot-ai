@@ -26,3 +26,14 @@ def require_email_otp() -> None:
 def require_mobile_otp() -> None:
     if not get_settings().auth.mobile_otp:
         raise AuthFeatureDisabled("Mobile OTP authentication is disabled")
+
+
+def require_mobile_password() -> None:
+    if not get_settings().auth.mobile_password:
+        raise AuthFeatureDisabled("Mobile/password authentication is disabled")
+
+
+def require_password_auth() -> None:
+    features = get_settings().auth
+    if not (features.email_password or features.mobile_password):
+        raise AuthFeatureDisabled("Password authentication is disabled")

@@ -1,10 +1,10 @@
 # CommercePilot AI — Live status
 
 **As of:** 2026-11-30
-**Current phase:** ENG-012 — Mobile OTP authentication
+**Current phase:** ENG-013 — Mobile/password authentication
 **Previous PRs:** [PR #10](https://github.com/nabeelahmdd/engipilot-ai/pull/10) and [PR #12](https://github.com/nabeelahmdd/engipilot-ai/pull/12) merged
-**Feature branch:** `feat/ENG-012-mobile-otp-auth`
-**Base:** ENG-011 draft PR #15 (stacked until owner approval)
+**Feature branch:** `feat/ENG-013-mobile-password-auth`
+**Base:** ENG-012 draft PR #16 (stacked until owner approval)
 **Previous migration:** PR #9 merged on 2026-11-24
 **Product:** CommercePilot AI (internal `engipilot_ai` names intentionally retained)
 
@@ -161,3 +161,14 @@ discovery remains unconditional.
   accept either verified identity. Email/password still requires verified email.
 - Run the dedicated worker with `python -m engipilot_ai.modules.identity.services.sms_worker`.
 - No live SMS delivery tested; configure Twilio sender/region compliance first.
+
+### ENG-013 — mobile/password
+
+- Optional login for existing verified E.164 mobile accounts with an existing
+  password hash; no automatic registration, enrollment or password setting.
+- Share password proof and session issuance with email login, recheck user ID,
+  password hash and auth version under the account lock before issuance.
+- Authenticated password change works with either enabled password identity;
+  changes revoke all sessions and invalidate older OTP challenges.
+- Email password recovery stays email-only. Mobile-only recovery and secure
+  initial password provisioning remain separate flows. No migrations/dependencies.

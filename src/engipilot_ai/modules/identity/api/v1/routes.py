@@ -11,6 +11,9 @@ from engipilot_ai.modules.identity.api.v1.dependencies import AuthClaims
 from engipilot_ai.modules.identity.api.v1.mobile_otp_routes import (
     router as mobile_otp_router,
 )
+from engipilot_ai.modules.identity.api.v1.mobile_password_routes import (
+    router as mobile_password_router,
+)
 from engipilot_ai.modules.identity.api.v1.otp_routes import router as otp_router
 from engipilot_ai.modules.identity.api.v1.rate_limit import limit_public_auth
 from engipilot_ai.modules.identity.api.v1.schemas.change_password import (
@@ -83,6 +86,7 @@ from engipilot_ai.modules.identity.services.verification import (
 
 shared_router = APIRouter()
 password_router = APIRouter()
+password_management_router = APIRouter()
 registration_router = APIRouter()
 
 DbSession = Annotated[AsyncSession, Depends(get_db_session)]
@@ -464,7 +468,7 @@ async def update_profile(
     return ProfileResponse.model_validate(user)
 
 
-@password_router.post(
+@password_management_router.post(
     "/change-password",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Change password and sign out all sessions",
@@ -514,6 +518,10 @@ def build_identity_router(features: AuthFeatures) -> APIRouter:
     """Build a fresh route graph from the validated startup settings."""
     router = APIRouter(prefix="/auth", tags=["Authentication"])
     router.include_router(shared_router)
+    if features.mobile_password:
+        router.include_router(mobile_password_router)
+    if features.email_password or features.mobile_password:
+        router.include_router(password_management_router)
     if features.mobile_otp:
         router.include_router(mobile_otp_router)
     if features.email_otp:

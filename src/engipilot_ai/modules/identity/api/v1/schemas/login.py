@@ -12,6 +12,13 @@ class LoginRequest(BaseModel):
     password: SecretStr
 
 
+class MobileLoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mobile: str = Field(min_length=1, max_length=32)
+    password: SecretStr
+
+
 class LoginResponse(BaseModel):
     user_uuid: UUID
     session_uuid: UUID

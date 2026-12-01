@@ -103,3 +103,14 @@
   bounded retry, encrypted payload, terminal payload clearing and no code logs.
 - SMS is vulnerable to SIM swaps and is not phishing-resistant MFA. Do not use
   this flow as a substitute for stronger staff authentication.
+
+## Mobile/password — ENG-013
+
+- One account password hash for both identifiers; prove the selected verified
+  identifier independently. Feature gates apply to HTTP and service callers.
+- Read proof snapshot, verify Argon2id outside row locks, then recheck account
+  ID/version/hash under lock before issuing a channel-verified session.
+- Expose shared authenticated password change if either password login is
+  enabled, but require an eligible verified identifier and the old password.
+- No public mobile signup or recovery in this change. Existing pre-provisioned
+  verified users with passwords can sign in without SMS provider credentials.
