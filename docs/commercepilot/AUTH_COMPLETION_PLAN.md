@@ -121,3 +121,19 @@ from login OTP workers. Registration request accepts only the identifier;
 verification creates a passwordless account and a browser session atomically.
 No implicit signup through existing login endpoints. Live providers remain
 configuration-dependent; tests inject delivery adapters.
+
+## Standalone repository release decision
+
+Owner requested a separate repository for the reusable Identity product. Proposed
+private repository `nabeelahmdd/fastapi-identity`, distribution name
+`fastapi-identity` (private distribution initially), import `fastapi_identity`.
+No public publication or package-name reservation implied. Complete and test
+OTP signup and RBAC in the current stack; extract only identity source, owned
+migrations, worker entrypoints, tests, examples and necessary CI configuration
+into the separate repository. Do not transfer commerce domain code, environment
+files, credentials, customer data, or unrelated application history. Preserve
+existing CommercePilot code until the standalone package passes tests and a
+separate integration PR replaces it with a pinned private package dependency.
+Each application gets isolated DB, issuer/audience, encryption and signing keys.
+The separate repository must exist and be accessible to the GitHub connection
+before transfer; repository creation is not exposed by the current connector.

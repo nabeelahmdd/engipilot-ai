@@ -22,14 +22,18 @@ class SignupOTPChallenge(AbstractModel):
     recipient: Mapped[str] = mapped_column(String(320), nullable=False)
     code_mac: Mapped[str] = mapped_column(String(64), nullable=False)
     attempts: Mapped[int] = mapped_column(Integer, nullable=False)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
     consumed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
     encrypted_payload: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
     delivery_status: Mapped[str] = mapped_column(String(16), nullable=False)
     delivery_attempts: Mapped[int] = mapped_column(Integer, nullable=False)
-    available_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    available_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
     lease_until: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

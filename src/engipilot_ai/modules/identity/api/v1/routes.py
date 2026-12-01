@@ -17,10 +17,6 @@ from engipilot_ai.modules.identity.api.v1.mobile_password_routes import (
 )
 from engipilot_ai.modules.identity.api.v1.otp_routes import router as otp_router
 from engipilot_ai.modules.identity.api.v1.rate_limit import limit_public_auth
-from engipilot_ai.modules.identity.api.v1.signup_otp_routes import (
-    email_signup_router,
-    mobile_signup_router,
-)
 from engipilot_ai.modules.identity.api.v1.schemas.change_password import (
     ChangePasswordRequest,
 )
@@ -50,6 +46,10 @@ from engipilot_ai.modules.identity.api.v1.schemas.resend_verification import (
 from engipilot_ai.modules.identity.api.v1.schemas.verification import (
     VerifyEmailRequest,
     VerifyEmailResponse,
+)
+from engipilot_ai.modules.identity.api.v1.signup_otp_routes import (
+    email_signup_router,
+    mobile_signup_router,
 )
 from engipilot_ai.modules.identity.services import (
     AccountDisabled,

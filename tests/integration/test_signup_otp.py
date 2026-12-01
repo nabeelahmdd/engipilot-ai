@@ -114,7 +114,9 @@ async def scenario(channel: Channel) -> None:
                             )
                         )
                         assert row is not None and row.encrypted_payload is not None
-                        code = signup_cipher(channel).decrypt_token(row.encrypted_payload)
+                        code = signup_cipher(channel).decrypt_token(
+                            row.encrypted_payload
+                        )
                         assert len(code) == 6 and code.isdigit()
                         assert code not in row.code_mac
                     email = CapturingEmail()

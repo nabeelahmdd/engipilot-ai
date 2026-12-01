@@ -67,10 +67,14 @@ def signup_cipher(channel: Channel) -> EmailPayloadCipher:
     return get_email_payload_cipher() if channel == "email" else sms_cipher()
 
 
-def signup_mac(channel: Channel, challenge: uuid.UUID, recipient: str, code: str) -> str:
+def signup_mac(
+    channel: Channel, challenge: uuid.UUID, recipient: str, code: str
+) -> str:
     settings = get_settings()
     key = (
-        settings.email_otp_hmac_key if channel == "email" else settings.mobile_otp_hmac_key
+        settings.email_otp_hmac_key
+        if channel == "email"
+        else settings.mobile_otp_hmac_key
     )
     if key is None:
         raise RuntimeError("Signup OTP HMAC key is required")
@@ -79,7 +83,9 @@ def signup_mac(channel: Channel, challenge: uuid.UUID, recipient: str, code: str
     )
 
 
-async def lock_recipient(session: AsyncSession, channel: Channel, recipient: str) -> None:
+async def lock_recipient(
+    session: AsyncSession, channel: Channel, recipient: str
+) -> None:
     # Serialize signup requests even when no account row exists.
     digest = hashlib.sha256(f"signup:{channel}:{recipient}".encode()).digest()
     key = int.from_bytes(digest[:8], "big", signed=True)
