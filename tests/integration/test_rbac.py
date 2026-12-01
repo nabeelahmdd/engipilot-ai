@@ -86,7 +86,9 @@ async def scenario() -> None:
                     current = await require_permission(session, claims, code)
                     assert current.id == user_id
                     with pytest.raises(PermissionDenied):
-                        await require_permission(session, claims, "ungranted:permission")
+                        await require_permission(
+                            session, claims, "ungranted:permission"
+                        )
                 async with factory() as session, session.begin():
                     await session.execute(
                         delete(UserRole).where(UserRole.user_id == user_id)

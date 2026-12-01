@@ -50,9 +50,7 @@ def upgrade() -> None:
         *common_columns(),
         sa.Column("role_id", sa.BigInteger(), nullable=False),
         sa.Column("permission_id", sa.BigInteger(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["role_id"], ["identity_roles.id"], ondelete="CASCADE"
-        ),
+        sa.ForeignKeyConstraint(["role_id"], ["identity_roles.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(
             ["permission_id"], ["identity_permissions.id"], ondelete="CASCADE"
         ),
@@ -80,7 +78,9 @@ def upgrade() -> None:
         sa.UniqueConstraint("uuid"),
         sa.UniqueConstraint("user_id", "role_id", name="uq_identity_user_role"),
     )
-    op.create_index("ix_identity_user_roles_role_id", "identity_user_roles", ["role_id"])
+    op.create_index(
+        "ix_identity_user_roles_role_id", "identity_user_roles", ["role_id"]
+    )
 
 
 def downgrade() -> None:
