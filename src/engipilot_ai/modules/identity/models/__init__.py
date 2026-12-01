@@ -8,6 +8,7 @@ from engipilot_ai.modules.identity.models.rate_bucket import AuthRateBucket
 from engipilot_ai.modules.identity.models.refresh_credential import (
     RefreshCredential,
 )
+from engipilot_ai.modules.identity.models.social import OAuthTransaction, SocialIdentity
 from engipilot_ai.modules.identity.models.user import User
 
 from .email_outbox import EmailOutbox
@@ -21,4 +22,6 @@ __all__ = [
     "EmailOTPChallenge",
     "MobileOTPChallenge",
     "AuthRateBucket",
+    "OAuthTransaction",
+    "SocialIdentity",
 ]

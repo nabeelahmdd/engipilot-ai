@@ -1,0 +1,63 @@
+# Identity completion plan
+
+Owner is technical reviewer/auditor; developer implements, tests, pushes draft
+PRs and corrects CI. Never merge or push directly to main without owner approval.
+Use current GitHub PR/CI evidence, not stale status notes. Stacked PRs must be
+retargeted in dependency order after approved merges.
+
+## Current baseline
+
+ENG-009 through ENG-013: draft PRs #13–#17; CI passed, 93 tests at ENG-013
+(commit 5b11fec). These changes are not yet in main.
+
+## Remaining work in dependency order
+
+1. ENG-014 Google OAuth/OIDC: PKCE, one-time browser-bound state and nonce,
+   exact redirect allowlist, server-side exchange and trusted JWKS retrieval,
+   signature/issuer/audience/expiry/nonce validation, social identity uniqueness,
+   explicit secure account linking (never auto-link by email), shared sessions,
+   provider configuration, migration, API and security tests. Stage 1 contains
+   only proof/claim primitives; Google feature must stay disabled until complete.
+2. ENG-015 Apple: provider-specific OIDC, signed client secret, secure callback,
+   state/nonce and account-linking policy; key rotation and mocked provider tests.
+3. ENG-016 GitHub: OAuth authorization-code flow with PKCE/state, stable provider
+   user ID, verified email handling without automatic account linking, tests.
+4. Secure signup and enrollment for OTP/mobile and supported social flows;
+   account ownership proof, linking/unlinking, duplicate and race handling,
+   initial password setup and mobile recovery, session revocation and versioning.
+5. Authorization and abuse hardening: server-side RBAC, least privilege,
+   staff stronger-auth policy, account-aware credential throttling, shared
+   ingress configuration, privacy-safe security audit events.
+6. Reliability: bounded OTP/state/rate bucket retention and cleanup, email/SMS
+   worker retries and leases, replay, concurrent login/refresh/logout/rotation
+   and account-linking tests; operational worker and migration configuration.
+7. Final validation: full CI (Ruff, mypy, PostgreSQL, Alembic, pytest, React,
+   Docker), end-to-end offline provider test suite, configuration matrix,
+   threat review, API examples and deployment/rollback instructions.
+
+## Release gates
+
+Every milestone has a draft PR, tested exact head commit and explicit evidence.
+Do not skip failing tests or claim production-ready solely on CI.
+Real provider credentials, OAuth callback registration and live SMTP/SMS
+delivery must be validated in an authorized environment. Never invent secrets,
+make live paid calls or expose credentials; report these as owner-dependent
+blockers until evidence exists. Human approval and merge are separate.
+Catalog/cart/orders and agentic AI remain later product phases; this plan
+covers the current identity/authentication phase.
+
+## ENG-014 stage 2
+
+Add provider-bound persisted OAuth proof and unique social identity storage.
+State is consumed atomically before external exchange; a failed exchange needs
+new authorization. Verifiers are encrypted and erased on consumption. The
+feature stays disabled until full HTTP/session/linking integration passes CI.
+
+## ENG-014 stage 3
+
+Google login only for previously explicitly linked accounts. Link initiation
+requires current password plus a valid local bearer session; completion is
+bound to that exact account, session and auth version and requires provider
+proof. No email matching auto-link or implicit signup. Frontend callback
+receives code/state, posts them to the matching API and clears the URL; it
+must retain or refresh the local bearer for linking. Google is opt-in.
