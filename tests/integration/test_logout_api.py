@@ -92,7 +92,7 @@ async def verify_logout_api() -> None:
                     assert verified.status_code == 200
 
                     with patch(
-                        "engipilot_ai.modules.identity.services.login.issue_access_token",
+                        "engipilot_ai.modules.identity.services.sessions.issue_access_token",
                         return_value="initial-access-jwt",
                     ):
                         logged_in = await client.post(

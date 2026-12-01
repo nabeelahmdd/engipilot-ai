@@ -97,7 +97,7 @@ async def verify_reset_password_api() -> None:
 
                     # Existing active sessions must all be revoked at reset.
                     with patch(
-                        "engipilot_ai.modules.identity.services.login.issue_access_token",
+                        "engipilot_ai.modules.identity.services.sessions.issue_access_token",
                         return_value="mock-access",
                     ):
                         first_login = await client.post(
@@ -287,7 +287,7 @@ async def verify_reset_password_api() -> None:
                     assert wrong_login.status_code == 401
 
                     with patch(
-                        "engipilot_ai.modules.identity.services.login.issue_access_token",
+                        "engipilot_ai.modules.identity.services.sessions.issue_access_token",
                         return_value="new-access",
                     ):
                         new_login = await client.post(
