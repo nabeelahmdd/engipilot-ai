@@ -50,9 +50,7 @@ class CapturingEmail:
 
 
 @pytest.mark.parametrize("channel", ["email", "mobile"])
-def test_signup_lifecycle(
-    monkeypatch: pytest.MonkeyPatch, channel: Channel
-) -> None:
+def test_signup_lifecycle(monkeypatch: pytest.MonkeyPatch, channel: Channel) -> None:
     with monkeypatch.context() as env:
         env.setenv("AUTH__EMAIL_PASSWORD", "false")
         env.setenv("AUTH__EMAIL_OTP", "true")
@@ -105,9 +103,12 @@ async def scenario(channel: Channel) -> None:
                     assert requested.status_code == 202, requested.text
                     challenge = uuid.UUID(requested.json()["challenge_id"])
                     async with factory() as session:
-                        assert await session.scalar(
-                            select(User).where(column == recipient)
-                        ) is None
+                        assert (
+                            await session.scalar(
+                                select(User).where(column == recipient)
+                            )
+                            is None
+                        )
                         row = await session.scalar(
                             select(SignupOTPChallenge).where(
                                 SignupOTPChallenge.uuid == challenge
@@ -153,9 +154,12 @@ async def scenario(channel: Channel) -> None:
                             )
                         )
                         assert row is not None and row.attempts == 1
-                        assert await session.scalar(
-                            select(User).where(column == recipient)
-                        ) is None
+                        assert (
+                            await session.scalar(
+                                select(User).where(column == recipient)
+                            )
+                            is None
+                        )
                     with patch(
                         "engipilot_ai.modules.identity.services.sessions.issue_access_token",
                         return_value="signup-jwt",
@@ -185,12 +189,15 @@ async def scenario(channel: Channel) -> None:
                     duplicate = await client.post(f"{prefix}/request", json=payload)
                     assert duplicate.status_code == 202
                     async with factory() as session:
-                        assert await session.scalar(
-                            select(SignupOTPChallenge).where(
-                                SignupOTPChallenge.uuid
-                                == uuid.UUID(duplicate.json()["challenge_id"])
+                        assert (
+                            await session.scalar(
+                                select(SignupOTPChallenge).where(
+                                    SignupOTPChallenge.uuid
+                                    == uuid.UUID(duplicate.json()["challenge_id"])
+                                )
                             )
-                        ) is None
+                            is None
+                        )
             finally:
                 await outer.rollback()
     finally:

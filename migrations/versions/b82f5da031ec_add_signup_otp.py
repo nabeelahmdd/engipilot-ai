@@ -21,12 +21,16 @@ def upgrade() -> None:
         sa.Column("id", sa.BigInteger(), autoincrement=True, nullable=False),
         sa.Column("uuid", sa.UUID(), nullable=False),
         sa.Column(
-            "created_at", sa.DateTime(timezone=True),
-            server_default=sa.func.now(), nullable=False,
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.func.now(),
+            nullable=False,
         ),
         sa.Column(
-            "updated_at", sa.DateTime(timezone=True),
-            server_default=sa.func.now(), nullable=False,
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.func.now(),
+            nullable=False,
         ),
         sa.Column("channel", sa.String(8), nullable=False),
         sa.Column("recipient", sa.String(320), nullable=False),
@@ -54,11 +58,13 @@ def upgrade() -> None:
         ),
     )
     op.create_index(
-        "ix_signup_otp_recipient_created", "identity_signup_otp_challenges",
+        "ix_signup_otp_recipient_created",
+        "identity_signup_otp_challenges",
         ["channel", "recipient", "created_at"],
     )
     op.create_index(
-        "ix_signup_otp_delivery", "identity_signup_otp_challenges",
+        "ix_signup_otp_delivery",
+        "identity_signup_otp_challenges",
         ["delivery_status", "available_at"],
     )
 

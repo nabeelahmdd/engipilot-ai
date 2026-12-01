@@ -107,7 +107,11 @@ async def verify_email(
     payload: EmailVerify, response: Response, session: DbSession
 ) -> LoginResponse:
     return await verify_signup(
-        session, response, "email", payload.email, payload.challenge_id,
+        session,
+        response,
+        "email",
+        payload.email,
+        payload.challenge_id,
         payload.code.get_secret_value(),
     )
 
@@ -131,6 +135,10 @@ async def verify_mobile(
     payload: MobileVerify, response: Response, session: DbSession
 ) -> LoginResponse:
     return await verify_signup(
-        session, response, "mobile", payload.mobile, payload.challenge_id,
+        session,
+        response,
+        "mobile",
+        payload.mobile,
+        payload.challenge_id,
         payload.code.get_secret_value(),
     )

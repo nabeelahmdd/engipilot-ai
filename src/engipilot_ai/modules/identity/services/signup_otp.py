@@ -115,9 +115,13 @@ class SignupOTPService:
             if await account_exists(session, channel, normalized):
                 return challenge_id
             now = utcnow()
-            recent = select(func.count()).select_from(SignupOTPChallenge).where(
-                SignupOTPChallenge.channel == channel,
-                SignupOTPChallenge.recipient == normalized,
+            recent = (
+                select(func.count())
+                .select_from(SignupOTPChallenge)
+                .where(
+                    SignupOTPChallenge.channel == channel,
+                    SignupOTPChallenge.recipient == normalized,
+                )
             )
             if await session.scalar(
                 recent.where(SignupOTPChallenge.created_at > now - OTP_COOLDOWN)
@@ -136,8 +140,10 @@ class SignupOTPService:
                     SignupOTPChallenge.consumed_at.is_(None),
                 )
                 .values(
-                    consumed_at=now, encrypted_payload=None,
-                    delivery_status="failed", lease_until=None,
+                    consumed_at=now,
+                    encrypted_payload=None,
+                    delivery_status="failed",
+                    lease_until=None,
                 )
             )
             code = generate_code()
@@ -160,8 +166,12 @@ class SignupOTPService:
 
     @staticmethod
     async def verify(
-        session: AsyncSession, *, channel: Channel, recipient: str,
-        challenge_id: uuid.UUID, code: str,
+        session: AsyncSession,
+        *,
+        channel: Channel,
+        recipient: str,
+        challenge_id: uuid.UUID,
+        code: str,
     ) -> SessionResult:
         require_signup(channel)
         try:
@@ -221,7 +231,9 @@ class SignupOTPService:
                     )
                     if user is not None:
                         result = await SessionService.issue_for_authenticated_user(
-                            session, user=user, client_type="browser",
+                            session,
+                            user=user,
+                            client_type="browser",
                             verified_channel=channel,
                         )
         if result is None:
