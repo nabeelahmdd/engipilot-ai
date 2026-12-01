@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from engipilot_ai.core.config import get_settings
+from engipilot_ai.core.config import AuthFeatures, get_settings
 from engipilot_ai.core.database import get_db_session
 from engipilot_ai.modules.identity.api.v1.dependencies import AuthClaims
 from engipilot_ai.modules.identity.api.v1.rate_limit import limit_public_auth
@@ -77,12 +77,14 @@ from engipilot_ai.modules.identity.services.verification import (
     InvalidVerificationToken,
 )
 
-router = APIRouter(prefix="/auth", tags=["Authentication"])
+shared_router = APIRouter()
+password_router = APIRouter()
+registration_router = APIRouter()
 
 DbSession = Annotated[AsyncSession, Depends(get_db_session)]
 
 
-@router.post(
+@registration_router.post(
     "/register",
     dependencies=[Depends(limit_public_auth)],
     response_model=RegisterResponse,
@@ -120,7 +122,7 @@ async def register(
     )
 
 
-@router.post(
+@password_router.post(
     "/resend-verification",
     dependencies=[Depends(limit_public_auth)],
     response_model=ResendVerificationResponse,
@@ -139,7 +141,7 @@ async def resend_verification(
     return ResendVerificationResponse()
 
 
-@router.post(
+@password_router.post(
     "/verify-email",
     dependencies=[Depends(limit_public_auth)],
     response_model=VerifyEmailResponse,
@@ -168,7 +170,7 @@ async def verify_email(
     )
 
 
-@router.post(
+@password_router.post(
     "/login",
     dependencies=[Depends(limit_public_auth)],
     response_model=LoginResponse,
@@ -226,7 +228,7 @@ async def login(
     )
 
 
-@router.post(
+@shared_router.post(
     "/refresh",
     response_model=RefreshResponse,
     status_code=status.HTTP_200_OK,
@@ -292,7 +294,7 @@ async def refresh(
     )
 
 
-@router.post(
+@shared_router.post(
     "/logout",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Log out current browser session",
@@ -336,7 +338,7 @@ async def logout(
     )
 
 
-@router.post(
+@password_router.post(
     "/forgot-password",
     dependencies=[Depends(limit_public_auth)],
     response_model=ForgotPasswordResponse,
@@ -354,7 +356,7 @@ async def forgot_password(
     return ForgotPasswordResponse()
 
 
-@router.post(
+@password_router.post(
     "/reset-password",
     dependencies=[Depends(limit_public_auth)],
     response_model=ResetPasswordResponse,
@@ -396,7 +398,7 @@ async def reset_password(
     return ResetPasswordResponse()
 
 
-@router.get(
+@shared_router.get(
     "/me",
     response_model=ProfileResponse,
     status_code=status.HTTP_200_OK,
@@ -423,7 +425,7 @@ async def get_profile(
     return ProfileResponse.model_validate(user)
 
 
-@router.patch(
+@shared_router.patch(
     "/me",
     response_model=ProfileResponse,
     status_code=status.HTTP_200_OK,
@@ -458,7 +460,7 @@ async def update_profile(
     return ProfileResponse.model_validate(user)
 
 
-@router.post(
+@password_router.post(
     "/change-password",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Change password and sign out all sessions",
@@ -502,3 +504,14 @@ async def change_password(
         httponly=True,
         samesite="lax",
     )
+
+
+def build_identity_router(features: AuthFeatures) -> APIRouter:
+    """Build a fresh route graph from the validated startup settings."""
+    router = APIRouter(prefix="/auth", tags=["Authentication"])
+    router.include_router(shared_router)
+    if features.email_password:
+        router.include_router(password_router)
+        if features.public_registration:
+            router.include_router(registration_router)
+    return router

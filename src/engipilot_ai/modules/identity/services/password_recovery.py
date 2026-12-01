@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from engipilot_ai.core.config import get_settings
 from engipilot_ai.modules.identity.email_payload import get_email_payload_cipher
+from engipilot_ai.modules.identity.features import require_email_password
 from engipilot_ai.modules.identity.passwords import (
     hash_password_async,
     validate_new_password,
@@ -31,6 +32,7 @@ class PasswordRecoveryService:
         email: str,
     ) -> None:
         """Queue a single-use recovery token without revealing account state."""
+        require_email_password()
         normalized_email = normalize_email(email)
 
         async with session.begin():
@@ -99,6 +101,7 @@ class PasswordRecoveryService:
         new_password: str,
     ) -> None:
         """Rotate the password and revoke all existing sessions atomically."""
+        require_email_password()
         if not 16 <= len(token) <= 512 or not token.isascii():
             raise InvalidPasswordResetToken()
 

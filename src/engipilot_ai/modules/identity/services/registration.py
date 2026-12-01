@@ -12,6 +12,7 @@ from engipilot_ai.core.config import get_settings
 from engipilot_ai.modules.identity.email_payload import (
     get_email_payload_cipher,
 )
+from engipilot_ai.modules.identity.features import require_public_registration
 from engipilot_ai.modules.identity.passwords import (
     hash_password_async,
     validate_new_password,
@@ -108,6 +109,7 @@ class RegistrationService:
         last_name: str | None = None,
     ) -> RegistrationResult:
         """Create user and verification token atomically."""
+        require_public_registration()
         normalized_email = normalize_email(email)
         first_name = normalize_name(first_name)
         last_name = normalize_name(last_name)

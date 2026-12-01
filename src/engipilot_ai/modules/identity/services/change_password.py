@@ -2,6 +2,7 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from engipilot_ai.modules.identity.features import require_email_password
 from engipilot_ai.modules.identity.passwords import (
     MAX_PASSWORD_LENGTH,
     hash_password_async,
@@ -35,6 +36,7 @@ class ChangePasswordService:
         new_password: str,
     ) -> None:
         """Verify old password, rotate hash, and invalidate all sessions."""
+        require_email_password()
         if not current_password or len(current_password) > MAX_PASSWORD_LENGTH:
             raise InvalidCurrentPassword()
 
