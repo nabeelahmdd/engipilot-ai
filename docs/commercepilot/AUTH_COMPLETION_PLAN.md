@@ -137,3 +137,17 @@ separate integration PR replaces it with a pinned private package dependency.
 Each application gets isolated DB, issuer/audience, encryption and signing keys.
 The separate repository must exist and be accessible to the GitHub connection
 before transfer; repository creation is not exposed by the current connector.
+
+## ENG-018 foundation
+
+OTP signup head db7dff8d5b330fb4ff329ca162680a92a3b6679e passed CI
+46656022196: 170 tests, 6 warnings, 81% combined identity coverage.
+RBAC foundation adds normalized role/permission/assignment models and a live
+server-side authorization dependency. No role or permission is implicitly
+assigned, even for is_staff users. Trusted provisioning, mutation auditing,
+permission revocation and full API/concurrency tests remain required.
+
+The new target repository nabeelahmdd/fastapi-identity exists, has write access,
+but is empty and public as verified by the connector. Do not transfer source
+until the owner makes it private (or explicitly authorizes public publication).
+Initialize its default branch before opening extraction PR. No secrets or data.
