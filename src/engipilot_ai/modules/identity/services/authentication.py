@@ -5,6 +5,7 @@ from enum import StrEnum
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from engipilot_ai.modules.identity.account_policy import has_verified_identity
 from engipilot_ai.modules.identity.models.user import User
 from engipilot_ai.modules.identity.repository import IdentityRepository
 from engipilot_ai.modules.identity.tokens import AccessClaims
@@ -50,7 +51,7 @@ class AuthenticationService:
         if not user.is_active:
             raise AuthenticationRejected(AuthRejectionReason.ACCOUNT_DISABLED)
 
-        if not user.is_email_verified:
+        if not has_verified_identity(user):
             raise AuthenticationRejected(AuthRejectionReason.EMAIL_NOT_VERIFIED)
 
         if user.auth_version != claims.auth_version:

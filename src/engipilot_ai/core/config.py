@@ -1,5 +1,6 @@
 """Centralized environment configuration validated using Pydantic Settings."""
 
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -50,7 +51,6 @@ class AuthFeatures(BaseModel):
             name
             for name, enabled in (
                 ("mobile_password", self.mobile_password),
-                ("mobile_otp", self.mobile_otp),
                 ("google", self.google),
                 ("apple", self.apple),
                 ("github", self.github),
@@ -61,7 +61,7 @@ class AuthFeatures(BaseModel):
             raise ValueError(
                 "Authentication methods are not implemented: " + ", ".join(unsupported)
             )
-        if not (self.email_password or self.email_otp):
+        if not (self.email_password or self.email_otp or self.mobile_otp):
             raise ValueError("No implemented authentication method is enabled")
 
 
@@ -109,6 +109,11 @@ class Settings(BaseSettings):
     )
     email_outbox_key: SecretStr | None = None
     email_otp_hmac_key: SecretStr | None = None
+    mobile_otp_hmac_key: SecretStr | None = None
+    sms_outbox_key: SecretStr | None = None
+    twilio_account_sid: str | None = None
+    twilio_auth_token: SecretStr | None = None
+    twilio_messaging_service_sid: str | None = None
     password_reset_minutes: int = Field(default=30, ge=5, le=60)
 
     auth_rate_limit_max_requests: int = Field(default=12, ge=1, le=1000)
@@ -125,6 +130,8 @@ class Settings(BaseSettings):
 
     def validate_auth_runtime(self) -> None:
         self.auth.validate_runtime_support()
+        if self.auth.mobile_otp:
+            self.validate_mobile_otp_runtime()
         if not self.auth.email_otp:
             return
         key = self.email_otp_hmac_key
@@ -139,6 +146,30 @@ class Settings(BaseSettings):
             Fernet(self.email_outbox_key.get_secret_value().encode("ascii"))
         except (ValueError, UnicodeEncodeError) as exc:
             raise ValueError("Invalid EMAIL_OUTBOX_KEY") from exc
+
+    def validate_mobile_otp_runtime(self) -> None:
+        key = self.mobile_otp_hmac_key
+        if key is None or not re.fullmatch(r"[0-9a-fA-F]{64}", key.get_secret_value()):
+            raise ValueError("MOBILE_OTP_HMAC_KEY must contain 64 hex characters")
+        if self.sms_outbox_key is None:
+            raise ValueError("SMS_OUTBOX_KEY is required for mobile OTP")
+        try:
+            Fernet(self.sms_outbox_key.get_secret_value().encode("ascii"))
+        except (ValueError, UnicodeEncodeError) as exc:
+            raise ValueError("Invalid SMS_OUTBOX_KEY") from exc
+        if self.app_env == "test":
+            return  # Tests inject a sender; never make real provider calls.
+        if (
+            not re.fullmatch(r"AC[0-9a-fA-F]{32}", self.twilio_account_sid or "")
+            or not re.fullmatch(
+                r"MG[0-9a-fA-F]{32}", self.twilio_messaging_service_sid or ""
+            )
+            or self.twilio_auth_token is None
+            or not self.twilio_auth_token.get_secret_value()
+        ):
+            raise ValueError(
+                "Twilio SMS credentials and messaging service are required"
+            )
 
 
 @lru_cache

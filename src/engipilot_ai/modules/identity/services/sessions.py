@@ -8,6 +8,7 @@ from typing import Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from engipilot_ai.core.config import get_settings
+from engipilot_ai.modules.identity.account_policy import has_verified_mobile
 from engipilot_ai.modules.identity.models.user import User
 from engipilot_ai.modules.identity.repository import IdentityRepository
 from engipilot_ai.modules.identity.tokens import (
@@ -24,6 +25,10 @@ class AccountDisabled(Exception):
 
 class EmailNotVerified(Exception):
     """Authenticated account lacks a verified email under current policy."""
+
+
+class MobileNotVerified(Exception):
+    """Account lacks a verified canonical mobile identifier."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +50,7 @@ class SessionService:
         *,
         user: User,
         client_type: Literal["browser", "native"],
+        verified_channel: Literal["email", "mobile"] = "email",
     ) -> SessionResult:
         """Issue credentials within the provider's existing transaction.
 
@@ -62,10 +68,14 @@ class SessionService:
         if not user.is_active:
             raise AccountDisabled()
 
-        # Preserve current account policy. Phone-first identity will need
-        # an explicit policy change across issuance, refresh and access.
-        if not user.is_email_verified:
-            raise EmailNotVerified()
+        if verified_channel == "email":
+            if not user.is_email_verified:
+                raise EmailNotVerified()
+        elif verified_channel == "mobile":
+            if not has_verified_mobile(user):
+                raise MobileNotVerified()
+        else:
+            raise ValueError("Unsupported verified channel")
 
         settings = get_settings()
         session_expiry = utcnow() + timedelta(days=settings.refresh_session_days)

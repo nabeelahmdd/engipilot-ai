@@ -1,9 +1,7 @@
 """Existing-account email OTP login; provider proof precedes session issuance."""
 
 import hmac
-import secrets
 import uuid
-from datetime import timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,6 +10,15 @@ from engipilot_ai.modules.identity.email_payload import get_email_payload_cipher
 from engipilot_ai.modules.identity.features import require_email_otp
 from engipilot_ai.modules.identity.models.email_otp import EmailOTPChallenge
 from engipilot_ai.modules.identity.otp_repository import EmailOTPRepository
+from engipilot_ai.modules.identity.otp_security import (
+    OTP_COOLDOWN,
+    OTP_MAX_ATTEMPTS,
+    OTP_MAX_SENDS,
+    OTP_TTL,
+    OTP_WINDOW,
+    generate_code,
+    otp_mac,
+)
 from engipilot_ai.modules.identity.repository import IdentityRepository
 from engipilot_ai.modules.identity.services.registration import normalize_email
 from engipilot_ai.modules.identity.services.sessions import (
@@ -19,12 +26,6 @@ from engipilot_ai.modules.identity.services.sessions import (
     SessionService,
 )
 from engipilot_ai.modules.identity.tokens import utcnow
-
-OTP_TTL = timedelta(minutes=5)
-OTP_COOLDOWN = timedelta(seconds=60)
-OTP_WINDOW = timedelta(hours=1)
-OTP_MAX_SENDS = 3
-OTP_MAX_ATTEMPTS = 5
 
 
 class InvalidEmailOTP(Exception):
@@ -35,10 +36,9 @@ def code_mac(challenge_id: uuid.UUID, email: str, auth_version: int, code: str) 
     key = get_settings().email_otp_hmac_key
     if key is None:
         raise RuntimeError("EMAIL_OTP_HMAC_KEY is not configured")
-    message = f"email-login-v1:{challenge_id}:{auth_version}:{email}:{code}"
-    return hmac.digest(
-        bytes.fromhex(key.get_secret_value()), message.encode("utf-8"), "sha256"
-    ).hex()
+    return otp_mac(
+        key.get_secret_value(), "email", challenge_id, email, auth_version, code
+    )
 
 
 class EmailOTPService:
@@ -71,7 +71,7 @@ class EmailOTPService:
             ):
                 return challenge_id
 
-            code = f"{secrets.randbelow(1_000_000):06d}"
+            code = generate_code()
             expiry = now + OTP_TTL
             await EmailOTPRepository.supersede(session, user.id, now)
             session.add(

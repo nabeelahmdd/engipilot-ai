@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from engipilot_ai.core.config import get_settings
+from engipilot_ai.modules.identity.account_policy import has_verified_identity
 from engipilot_ai.modules.identity.repository import IdentityRepository
 from engipilot_ai.modules.identity.tokens import (
     digest_secret,
@@ -97,7 +98,7 @@ class RefreshService:
                             if (
                                 user is not None
                                 and user.is_active
-                                and user.is_email_verified
+                                and has_verified_identity(user)
                                 and device.user_id == user.id
                             ):
                                 credential.used_at = now
