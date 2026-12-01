@@ -114,3 +114,10 @@ apps, document worker lifecycle and install into two isolated FastAPI
 applications (password and OTP). Verify package installs, migrations and API
 flows in CI. Never share signing keys or database credentials across unrelated
 deployments. No PyPI publication without separate approval.
+
+ENG-017 stage 2: expose signup request/verify only when public registration and
+corresponding OTP method are enabled. Run `make signup-otp-worker` separately
+from login OTP workers. Registration request accepts only the identifier;
+verification creates a passwordless account and a browser session atomically.
+No implicit signup through existing login endpoints. Live providers remain
+configuration-dependent; tests inject delivery adapters.
