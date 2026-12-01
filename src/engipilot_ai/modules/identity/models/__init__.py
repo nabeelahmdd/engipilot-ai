@@ -5,6 +5,13 @@ from engipilot_ai.modules.identity.models.email_otp import EmailOTPChallenge
 from engipilot_ai.modules.identity.models.mobile_otp import MobileOTPChallenge
 from engipilot_ai.modules.identity.models.one_time_token import OneTimeToken
 from engipilot_ai.modules.identity.models.rate_bucket import AuthRateBucket
+from engipilot_ai.modules.identity.models.rbac import (
+    Permission,
+    RBACAuditEvent,
+    Role,
+    RolePermission,
+    UserRole,
+)
 from engipilot_ai.modules.identity.models.refresh_credential import (
     RefreshCredential,
 )
@@ -26,4 +33,9 @@ __all__ = [
     "OAuthTransaction",
     "SocialIdentity",
     "SignupOTPChallenge",
+    "Role",
+    "Permission",
+    "RolePermission",
+    "UserRole",
+    "RBACAuditEvent",
 ]

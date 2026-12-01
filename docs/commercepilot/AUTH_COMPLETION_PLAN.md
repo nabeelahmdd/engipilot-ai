@@ -137,3 +137,31 @@ separate integration PR replaces it with a pinned private package dependency.
 Each application gets isolated DB, issuer/audience, encryption and signing keys.
 The separate repository must exist and be accessible to the GitHub connection
 before transfer; repository creation is not exposed by the current connector.
+
+## ENG-018 foundation
+
+OTP signup head db7dff8d5b330fb4ff329ca162680a92a3b6679e passed CI
+46656022196: 170 tests, 6 warnings, 81% combined identity coverage.
+RBAC foundation adds normalized role/permission/assignment models and a live
+server-side authorization dependency. No role or permission is implicitly
+assigned, even for is_staff users. Trusted provisioning, mutation auditing,
+permission revocation and full API/concurrency tests remain required.
+
+The new target repository nabeelahmdd/fastapi-identity exists, has write access,
+but is empty and public as verified by the connector. Do not transfer source
+until the owner makes it private (or explicitly authorizes public publication).
+Initialize its default branch before opening extraction PR. No secrets or data.
+
+## ENG-018 stage 2 — trusted provisioning
+
+Foundation head faaef1c2303f1520f47eebeaa25ee6f67d52dec1 passed CI
+46658692639 (175 tests, six warnings, 80% combined identity coverage).
+Add a trusted application/operator-only provisioning service, atomic audit rows,
+and a transaction advisory lock for management writes. No public mutation API.
+An operator label is an attribution supplied by trusted infrastructure, not
+an authentication mechanism. Host applications must authorize their operators;
+never invoke provisioning from an untrusted HTTP handler. Role and permission
+names are application-defined; account creation grants no privileges.
+Owner authorized the target fastapi-identity repository to be public. Neutral
+README exists; extract reviewed source only after license, secrets and data
+review. No PyPI publication without approval. Existing PRs remain unmerged.
