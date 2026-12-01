@@ -354,6 +354,7 @@ class IdentityRepository:
         lease_until: datetime,
         attempt_count: int,
         success: bool,
+        terminal: bool = False,
     ) -> bool:
         """Acknowledge only the current lease owner."""
 
@@ -371,7 +372,7 @@ class IdentityRepository:
                 sent_at=now,
                 locked_until=None,
             )
-        elif attempt_count >= 5:
+        elif terminal or attempt_count >= 5:
             statement = statement.values(
                 status="failed",
                 locked_until=None,

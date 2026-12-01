@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from cryptography.fernet import Fernet
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -48,7 +49,6 @@ class AuthFeatures(BaseModel):
         unsupported = [
             name
             for name, enabled in (
-                ("email_otp", self.email_otp),
                 ("mobile_password", self.mobile_password),
                 ("mobile_otp", self.mobile_otp),
                 ("google", self.google),
@@ -61,7 +61,7 @@ class AuthFeatures(BaseModel):
             raise ValueError(
                 "Authentication methods are not implemented: " + ", ".join(unsupported)
             )
-        if not self.email_password:
+        if not (self.email_password or self.email_otp):
             raise ValueError("No implemented authentication method is enabled")
 
 
@@ -108,6 +108,7 @@ class Settings(BaseSettings):
         le=72,
     )
     email_outbox_key: SecretStr | None = None
+    email_otp_hmac_key: SecretStr | None = None
     password_reset_minutes: int = Field(default=30, ge=5, le=60)
 
     auth_rate_limit_max_requests: int = Field(default=12, ge=1, le=1000)
@@ -121,6 +122,23 @@ class Settings(BaseSettings):
     smtp_use_starttls: bool = False
     smtp_use_ssl: bool = False
     email_worker_poll_seconds: float = Field(default=2.0, ge=0.2, le=60)
+
+    def validate_auth_runtime(self) -> None:
+        self.auth.validate_runtime_support()
+        if not self.auth.email_otp:
+            return
+        key = self.email_otp_hmac_key
+        if key is None:
+            raise ValueError("EMAIL_OTP_HMAC_KEY is required for email OTP")
+        raw = key.get_secret_value()
+        if len(raw) != 64 or any(c not in "0123456789abcdefABCDEF" for c in raw):
+            raise ValueError("EMAIL_OTP_HMAC_KEY must contain 64 hex characters")
+        if self.email_outbox_key is None:
+            raise ValueError("EMAIL_OUTBOX_KEY is required for email OTP")
+        try:
+            Fernet(self.email_outbox_key.get_secret_value().encode("ascii"))
+        except (ValueError, UnicodeEncodeError) as exc:
+            raise ValueError("Invalid EMAIL_OUTBOX_KEY") from exc
 
 
 @lru_cache

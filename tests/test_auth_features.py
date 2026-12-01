@@ -18,7 +18,7 @@ from engipilot_ai.modules.identity.services.registration import RegistrationServ
 
 @pytest.mark.parametrize(
     "method",
-    ["email_otp", "mobile_password", "mobile_otp", "google", "apple", "github"],
+    ["mobile_password", "mobile_otp", "google", "apple", "github"],
 )
 def test_startup_rejects_unimplemented_provider(
     monkeypatch: pytest.MonkeyPatch, method: str
@@ -93,7 +93,7 @@ def test_signup_disabled_only_removes_registration(
 
 
 def test_password_router_excluded_when_method_disabled() -> None:
-    # Router composition in isolation: startup rejects this until OTP exists.
+    # OTP-only deployments retain common session endpoints.
     features = AuthFeatures(email_password=False, email_otp=True)
     router = build_identity_router(features)
     app = FastAPI()
@@ -102,6 +102,8 @@ def test_password_router_excluded_when_method_disabled() -> None:
         "/auth/refresh",
         "/auth/logout",
         "/auth/me",
+        "/auth/email-otp/request",
+        "/auth/email-otp/verify",
     }
 
 

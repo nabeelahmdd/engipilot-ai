@@ -32,7 +32,7 @@ def create_app() -> FastAPI:
     # Validate ORM relationships before handling any requests.
     Base.registry.configure()
     settings = get_settings()
-    settings.auth.validate_runtime_support()
+    settings.validate_auth_runtime()
     logging.basicConfig(level=getattr(logging, settings.log_level))
 
     app = FastAPI(
