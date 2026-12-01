@@ -19,6 +19,7 @@ def test_identity_models_are_registered() -> None:
         "identity_mobile_otp_challenges",
         "identity_oauth_transactions",
         "identity_social_identities",
+        "identity_signup_otp_challenges",
     }
     assert expected_tables == set(Base.metadata.tables)
 

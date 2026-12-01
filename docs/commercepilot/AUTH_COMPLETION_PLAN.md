@@ -89,3 +89,28 @@ Review uncovered branches; do not reduce assertions or exclude security paths
 merely to improve the coverage percentage.
 
 Exact head 415c15c5de33c715d9ed38098bb3c18c9a92fbb6: CI run 46442223785 passed, 158 tests, 6 warnings, 81% combined identity coverage. Apple fixed-origin token exchange and JWKS transport added with offline tests; callback, configuration and linking remain pending. Apple stays disabled.
+
+## Owner priority revision — 2026-12-01
+
+Defer unfinished Apple/GitHub and live social-provider setup. Preserve existing
+code and tests. Prioritize ENG-017 OTP registration, ENG-018 RBAC, ENG-019
+independent package installation, then relevant hardening and final QA.
+
+ENG-017 stage 1: separate signup-purpose challenge table and service, no user
+created until proof succeeds, bounded identifier sends and guesses, encrypted
+delivery payloads, PostgreSQL transaction advisory lock per normalized
+identifier, uniqueness conflict fails closed without modifying an account.
+Provider and public-registration flags both required. Do not expose routes
+until delivery worker and end-to-end tests are implemented. Add migration
+and preserve database schema checks.
+
+ENG-018: generic roles, permissions and role assignments; least privilege,
+server-side permission checks, audited trusted assignment/revocation, no
+self-promotion, live permission state and privilege tests.
+
+ENG-019: build a versioned independent wheel with owned migrations and
+injectable configuration/database adapters; isolate domain models from host
+apps, document worker lifecycle and install into two isolated FastAPI
+applications (password and OTP). Verify package installs, migrations and API
+flows in CI. Never share signing keys or database credentials across unrelated
+deployments. No PyPI publication without separate approval.
