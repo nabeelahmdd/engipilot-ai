@@ -32,7 +32,9 @@ class RolePermission(AbstractModel):
     )
 
     __table_args__ = (
-        UniqueConstraint("role_id", "permission_id", name="uq_identity_role_permission"),
+        UniqueConstraint(
+            "role_id", "permission_id", name="uq_identity_role_permission"
+        ),
     )
 
 
