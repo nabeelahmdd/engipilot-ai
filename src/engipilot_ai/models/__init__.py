@@ -8,6 +8,7 @@ from engipilot_ai.modules.identity.models import (
     OAuthTransaction,
     OneTimeToken,
     Permission,
+    RBACAuditEvent,
     RefreshCredential,
     Role,
     RolePermission,
@@ -32,4 +33,5 @@ __all__ = [
     "Permission",
     "RolePermission",
     "UserRole",
+    "RBACAuditEvent",
 ]

@@ -7,6 +7,7 @@ from engipilot_ai.modules.identity.models.one_time_token import OneTimeToken
 from engipilot_ai.modules.identity.models.rate_bucket import AuthRateBucket
 from engipilot_ai.modules.identity.models.rbac import (
     Permission,
+    RBACAuditEvent,
     Role,
     RolePermission,
     UserRole,
@@ -36,4 +37,5 @@ __all__ = [
     "Permission",
     "RolePermission",
     "UserRole",
+    "RBACAuditEvent",
 ]

@@ -118,3 +118,16 @@ Exact head 415c15c5de33c715d9ed38098bb3c18c9a92fbb6: CI run 46442223785 passed, 
 | OTP-S05 | P0 | Concurrent requests and verify operations | Bounded sends; only one account/session | P: race tests |
 | OTP-S06 | P0 | Delivery retries, worker disabled or expired challenge | Bounded encrypted queue; no stale code accepted | P: worker integration |
 | OTP-S07 | P0 | Signup disabled or provider disabled | Route absent, service rejects before DB operations | P: API tests |
+
+### ENG-018 RBAC cases
+
+| ID | Priority | Scenario | Expected result | Status |
+|---|---|---|---|---|
+| RBAC-01 | P0 | Valid session, no grants or staff flag only | Denied | A: test_live_permissions, CI 46658692639 |
+| RBAC-02 | P0 | Grant and revoke permission, same session | Live allow then deny | N: test_trusted_provisioning |
+| RBAC-03 | P0 | Duplicate grant or revoke | Idempotent, audit only changes | N: test_trusted_provisioning |
+| RBAC-04 | P0 | Cross-user, invalid session and unknown permission | Deny | A: test_live_permissions |
+| RBAC-05 | P0 | Provisioning failure or rollback | No partial grant or audit | N: test_trusted_provisioning |
+| RBAC-06 | P0 | Concurrent provisioning and endpoint access | Serialized writes; live check; endpoint-specific TOCTOU controls | P |
+| RBAC-07 | P0 | Untrusted request attempts role promotion | No public mutation route; host admin trust boundary | P: API test |
+| RBAC-08 | P0 | Admin MFA and trusted operator attribution | Host authorization and operational controls | P |

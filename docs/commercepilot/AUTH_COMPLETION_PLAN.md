@@ -151,3 +151,17 @@ The new target repository nabeelahmdd/fastapi-identity exists, has write access,
 but is empty and public as verified by the connector. Do not transfer source
 until the owner makes it private (or explicitly authorizes public publication).
 Initialize its default branch before opening extraction PR. No secrets or data.
+
+## ENG-018 stage 2 — trusted provisioning
+
+Foundation head faaef1c2303f1520f47eebeaa25ee6f67d52dec1 passed CI
+46658692639 (175 tests, six warnings, 80% combined identity coverage).
+Add a trusted application/operator-only provisioning service, atomic audit rows,
+and a transaction advisory lock for management writes. No public mutation API.
+An operator label is an attribution supplied by trusted infrastructure, not
+an authentication mechanism. Host applications must authorize their operators;
+never invoke provisioning from an untrusted HTTP handler. Role and permission
+names are application-defined; account creation grants no privileges.
+Owner authorized the target fastapi-identity repository to be public. Neutral
+README exists; extract reviewed source only after license, secrets and data
+review. No PyPI publication without approval. Existing PRs remain unmerged.

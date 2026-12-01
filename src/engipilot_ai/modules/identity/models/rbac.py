@@ -1,6 +1,6 @@
 """Application-neutral roles, permissions and membership constraints."""
 
-from sqlalchemy import BigInteger, ForeignKey, String, UniqueConstraint
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from engipilot_ai.core.db_base import AbstractModel
@@ -53,4 +53,23 @@ class UserRole(AbstractModel):
 
     __table_args__ = (
         UniqueConstraint("user_id", "role_id", name="uq_identity_user_role"),
+    )
+
+
+class RBACAuditEvent(AbstractModel):
+    """Audit snapshot survives deletion of role or membership."""
+
+    __tablename__ = "identity_rbac_audit_events"
+
+    operator: Mapped[str] = mapped_column(String(100), nullable=False)
+    action: Mapped[str] = mapped_column(String(24), nullable=False)
+    role_code: Mapped[str] = mapped_column(String(100), nullable=False)
+    subject: Mapped[str] = mapped_column(String(150), nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(
+            "action IN ('create_role', 'grant_permission', 'revoke_permission', "
+            "'grant_role', 'revoke_role')",
+            name="ck_identity_rbac_audit_action",
+        ),
     )

@@ -24,6 +24,7 @@ def test_identity_models_are_registered() -> None:
         "identity_permissions",
         "identity_role_permissions",
         "identity_user_roles",
+        "identity_rbac_audit_events",
     }
     assert expected_tables == set(Base.metadata.tables)
 
