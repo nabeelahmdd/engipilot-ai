@@ -4,6 +4,7 @@ interface AuthCardProps {
   title: string;
   subtitle?: string;
   children: ReactNode;
+  themeControl?: ReactNode;
   footer?: ReactNode;
 }
 
@@ -11,21 +12,32 @@ export default function AuthCard({
   title,
   subtitle,
   children,
+  themeControl,
   footer,
 }: AuthCardProps) {
   return (
-    <section className="card border-0 shadow-sm auth-card">
-      <div className="card-body p-4 p-md-5">
-        <div className="text-center mb-4">
-          <h1 className="h3 fw-bold">{title}</h1>
+    <section className="auth-card">
+      <div className="card-top">
+        <span className="mark">C</span>
 
-          {subtitle && <p className="text-body-secondary mb-0">{subtitle}</p>}
-        </div>
-
-        {children}
-
-        {footer && <div className="text-center mt-4">{footer}</div>}
+        {themeControl}
       </div>
+
+      <p className="eyebrow">COMMERCEPILOT AI · YOUR ACCOUNT</p>
+
+      <h1>{title}</h1>
+
+      {subtitle && <p className="sub">{subtitle}</p>}
+
+      {children}
+
+      {footer}
+
+      <footer>
+        Secure account access
+        <span>·</span>
+        Your data stays yours
+      </footer>
     </section>
   );
 }

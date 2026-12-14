@@ -1,0 +1,193 @@
+/* Bootstrap design tokens */
+
+:root {
+  --bs-primary: var(--app-primary);
+  --bs-primary-rgb: 23, 75, 59;
+
+  --bs-body-font-family: var(--app-font-family);
+  --bs-body-color: var(--app-text);
+  --bs-body-bg: var(--app-background);
+
+  --bs-border-color: var(--app-border);
+  --bs-border-radius: var(--app-border-radius);
+
+  --bs-link-color: var(--app-link);
+  --bs-link-hover-color: var(--app-primary-hover);
+
+  --bs-secondary-color: var(--app-text-muted);
+}
+
+/* Primary button */
+
+.btn-primary {
+  --bs-btn-color: var(--app-primary-text);
+  --bs-btn-bg: var(--app-primary);
+  --bs-btn-border-color: var(--app-primary);
+
+  --bs-btn-hover-color: var(--app-primary-text);
+  --bs-btn-hover-bg: var(--app-primary-hover);
+  --bs-btn-hover-border-color: var(--app-primary-hover);
+
+  --bs-btn-active-color: var(--app-primary-text);
+  --bs-btn-active-bg: var(--app-primary-hover);
+  --bs-btn-active-border-color: var(--app-primary-hover);
+
+  --bs-btn-disabled-color: var(--app-primary-text);
+  --bs-btn-disabled-bg: var(--app-primary);
+  --bs-btn-disabled-border-color: var(--app-primary);
+
+  --bs-btn-focus-shadow-rgb: 65, 147, 115;
+
+  border-radius: var(--app-border-radius);
+  font-weight: 700;
+}
+
+/* Outline button */
+
+.btn-outline-primary {
+  --bs-btn-color: var(--app-primary);
+  --bs-btn-border-color: var(--app-primary);
+
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--app-primary);
+  --bs-btn-hover-border-color: var(--app-primary);
+
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: var(--app-primary-hover);
+  --bs-btn-active-border-color: var(--app-primary-hover);
+}
+
+/* Form controls */
+
+.form-control {
+  color: var(--app-input-text);
+  background: var(--app-input-background);
+  border: 1px solid var(--app-border);
+
+  border-radius: var(--app-border-radius);
+  padding: 12px 13px;
+
+  transition:
+    border 0.15s,
+    box-shadow 0.15s;
+}
+
+.form-control:focus {
+  color: var(--app-input-text);
+  background: var(--app-input-background);
+  border-color: var(--app-focus);
+
+  box-shadow: 0 0 0 3px var(--app-focus-shadow);
+  outline: none;
+}
+
+.form-control::placeholder {
+  color: var(--app-text-muted);
+}
+
+.form-label {
+  color: var(--app-input-label);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* Authentication-specific Bootstrap controls */
+
+.auth-card .form-control {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.auth-card input.form-control {
+  height: var(--app-input-height);
+}
+
+.auth-card form .mb-3 {
+  margin-bottom: 17px !important;
+}
+
+.auth-card .btn-primary {
+  min-height: var(--app-button-height);
+  font-size: 13px;
+  font-weight: 700;
+
+  box-shadow: var(--app-button-shadow);
+}
+
+/* Text links */
+
+.auth-card .btn-link {
+  --bs-btn-color: var(--app-link);
+  --bs-btn-hover-color: var(--app-link);
+
+  height: auto;
+  width: auto;
+
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-card .btn-link:hover {
+  text-decoration: underline;
+}
+
+/* Password visibility button */
+
+.auth-card .input-group .btn-outline-secondary {
+  background: var(--app-input-background);
+  color: var(--app-text-muted);
+  border-color: var(--app-border);
+  font-size: 15px;
+}
+
+.auth-card .input-group .btn-outline-secondary:hover {
+  color: var(--app-primary);
+}
+
+/* Alerts */
+
+.alert-danger {
+  --bs-alert-color: var(--app-danger);
+  --bs-alert-bg: var(--app-danger-background);
+  --bs-alert-border-color: transparent;
+}
+
+.alert-success {
+  --bs-alert-color: var(--app-success);
+  --bs-alert-bg: var(--app-success-background);
+  --bs-alert-border-color: transparent;
+}
+
+.auth-card .alert {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 11px 13px;
+  border-radius: 8px;
+  margin: -10px 0 17px;
+}
+
+/* Bootstrap card */
+
+.card {
+  --bs-card-bg: var(--app-surface);
+  --bs-card-color: var(--app-text);
+  --bs-card-border-color: var(--app-border);
+}
+
+/* Validation */
+
+.form-control.is-invalid {
+  border-color: var(--app-danger);
+}
+
+.invalid-feedback {
+  color: var(--app-danger);
+  font-size: 12px;
+}

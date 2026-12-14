@@ -1,32 +1,63 @@
 :root {
-  --app-primary: #2563eb;
-  --app-primary-hover: #1d4ed8;
+  /* Typography */
+  --app-font-family: "DM Sans", sans-serif;
+  --app-heading-font: "Manrope", sans-serif;
+  --app-font-size: 15px;
 
-  --app-background: #f8fafc;
+  /* Brand */
+  --app-primary: #174b3b;
+  --app-primary-hover: #103c2f;
+  --app-primary-text: #ffffff;
+  --app-accent: #438166;
+  --app-link: #277354;
+
+  /* Background and text */
+  --app-background: #f4f6f8;
   --app-surface: #ffffff;
+  --app-text: #202c3b;
+  --app-text-muted: #738079;
+  --app-heading: #182a29;
 
-  --app-text: #0f172a;
-  --app-text-muted: #64748b;
+  /* Form controls */
+  --app-input-background: #ffffff;
+  --app-input-text: #1d3029;
+  --app-input-label: #374740;
+  --app-border: #dce4df;
+  --app-focus: #419373;
+  --app-focus-shadow: #41937320;
 
-  --app-border: #e2e8f0;
+  /* Status */
+  --app-success: #236748;
+  --app-success-background: #eaf6ef;
+  --app-danger: #a43e32;
+  --app-danger-background: #fff0ee;
 
-  --app-success: #16a34a;
-  --app-danger: #dc2626;
-
-  --app-header-height: 64px;
+  /* Dimensions */
+  --app-input-height: 45px;
+  --app-button-height: 46px;
+  --app-border-radius: 9px;
+  --app-card-radius: 18px;
+  --app-auth-card-width: 448px;
+  --app-header-height: 76px;
   --app-sidebar-width: 260px;
 
-  --app-border-radius: 8px;
-
-  --app-font-family: Inter, system-ui, sans-serif;
+  /* Shadows */
+  --app-button-shadow: 0 5px 12px #174b3b20;
+  --app-card-shadow: 0 22px 65px #253b3310, 0 3px 10px #253b3308;
 }
 
-[data-theme="dark"] {
-  --app-background: #0f172a;
-  --app-surface: #1e293b;
+/* Original Codex dark theme */
 
-  --app-text: #f8fafc;
-  --app-text-muted: #94a3b8;
+html[data-theme="dark"] {
+  --app-background: #111b19;
+  --app-surface: #1b2925;
 
-  --app-border: #334155;
+  --app-text: #e9f0ec;
+  --app-heading: #edf5ef;
+  --app-text-muted: #b5c4bc;
+
+  --app-input-background: #14201c;
+  --app-input-text: #eef5f0;
+  --app-input-label: #b5c4bc;
+  --app-border: #3a4c43;
 }
