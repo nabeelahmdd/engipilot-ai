@@ -1,0 +1,32 @@
+:root {
+  --app-primary: #2563eb;
+  --app-primary-hover: #1d4ed8;
+
+  --app-background: #f8fafc;
+  --app-surface: #ffffff;
+
+  --app-text: #0f172a;
+  --app-text-muted: #64748b;
+
+  --app-border: #e2e8f0;
+
+  --app-success: #16a34a;
+  --app-danger: #dc2626;
+
+  --app-header-height: 64px;
+  --app-sidebar-width: 260px;
+
+  --app-border-radius: 8px;
+
+  --app-font-family: Inter, system-ui, sans-serif;
+}
+
+[data-theme="dark"] {
+  --app-background: #0f172a;
+  --app-surface: #1e293b;
+
+  --app-text: #f8fafc;
+  --app-text-muted: #94a3b8;
+
+  --app-border: #334155;
+}
