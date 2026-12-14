@@ -1,0 +1,14 @@
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  border-radius: 16px;
+}
+
+.auth-card .form-control {
+  min-height: 46px;
+}
+
+.auth-card .btn {
+  min-height: 44px;
+}
