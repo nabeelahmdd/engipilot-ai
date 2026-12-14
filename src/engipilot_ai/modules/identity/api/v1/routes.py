@@ -7,6 +7,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from engipilot_ai.core.config import AuthFeatures, get_settings
 from engipilot_ai.core.database import get_db_session
+from engipilot_ai.modules.identity.api.v1.capabilities import (
+    build_capabilities_router,
+)
 from engipilot_ai.modules.identity.api.v1.dependencies import AuthClaims
 from engipilot_ai.modules.identity.api.v1.google_routes import router as google_router
 from engipilot_ai.modules.identity.api.v1.mobile_otp_routes import (
@@ -521,24 +524,50 @@ async def change_password(
 
 def build_identity_router(features: AuthFeatures) -> APIRouter:
     """Build a fresh route graph from the validated startup settings."""
-    router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+    router = APIRouter(
+        prefix="/auth",
+        tags=["Authentication"],
+    )
+
+    # Public authentication configuration
+    router.include_router(build_capabilities_router(features))
+
+    # Shared authentication endpoints
     router.include_router(shared_router)
+
+    # Google OAuth
     if features.google:
         router.include_router(google_router)
+
+    # Mobile and password
     if features.mobile_password:
         router.include_router(mobile_password_router)
+
+    # Password management
     if features.email_password or features.mobile_password:
         router.include_router(password_management_router)
+
+    # Mobile OTP login
     if features.mobile_otp:
         router.include_router(mobile_otp_router)
+
+    # Email OTP login and registration
     if features.email_otp:
         router.include_router(otp_router)
+
         if features.public_registration:
             router.include_router(email_signup_router)
+
+    # Mobile OTP registration
     if features.mobile_otp and features.public_registration:
         router.include_router(mobile_signup_router)
+
+    # Email and password
     if features.email_password:
         router.include_router(password_router)
+
         if features.public_registration:
             router.include_router(registration_router)
+
     return router
