@@ -1,5 +1,5 @@
+import { APP_NAME } from "@/constants/app.constants";
 import type { ReactNode } from "react";
-import { APP_NAME } from "../../constants/app.constants";
 
 interface HeaderProps {
   navigation?: ReactNode;

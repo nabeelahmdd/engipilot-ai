@@ -1,5 +1,5 @@
+import type { InputProps } from "@/components/common/Input";
 import { useId, useState } from "react";
-import type { InputProps } from "../common/Input";
 
 export default function PasswordInput({
   label = "Password",

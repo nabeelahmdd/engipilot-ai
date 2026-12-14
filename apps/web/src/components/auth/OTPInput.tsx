@@ -1,5 +1,5 @@
-import type { InputProps } from "../common/Input";
-import Input from "../common/Input";
+import type { InputProps } from "@/components/common/Input";
+import Input from "@/components/common/Input";
 
 export default function OTPInput(props: InputProps) {
   return (
