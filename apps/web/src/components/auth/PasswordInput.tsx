@@ -6,6 +6,7 @@ export default function PasswordInput({
   error,
   id,
   className = "",
+  ref,
   ...props
 }: InputProps) {
   const [visible, setVisible] = useState(false);
@@ -22,6 +23,7 @@ export default function PasswordInput({
         <input
           {...props}
           id={inputId}
+          ref={ref}
           type={visible ? "text" : "password"}
           className={`form-control ${error ? "is-invalid" : ""} ${className}`}
           aria-invalid={Boolean(error)}

@@ -1,8 +1,9 @@
-import type { FormEvent } from "react";
-import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 
 import OTPInput from "@/components/auth/OTPInput";
 import Button from "@/components/common/Button";
+import { otpSchema } from "@/schemas/auth.schemas";
 
 interface OTPVerificationFormProps {
   recipient: string;
@@ -17,33 +18,18 @@ export default function OTPVerificationForm({
   onVerify,
   onChangeRecipient,
 }: OTPVerificationFormProps) {
-  const [code, setCode] = useState("");
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (code.length !== 6) {
-      return;
-    }
-
-    onVerify(code);
-  }
+  const { register, handleSubmit, formState: { errors, isSubmitting } } =
+    useForm<{ code: string }>({ resolver: zodResolver(otpSchema) });
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit(({ code }) => onVerify(code))} noValidate>
       <p className="sub">Enter the verification code for {recipient}.</p>
 
-      <OTPInput
-        value={code}
-        onChange={(event) =>
-          setCode(event.target.value.replace(/[^0-9]/g, "").slice(0, 6))
-        }
-      />
+      <OTPInput {...register("code")} error={errors.code?.message} />
 
       <Button
         type="submit"
-        loading={loading}
-        disabled={code.length !== 6}
+        loading={loading || isSubmitting}
         fullWidth
       >
         Verify & continue

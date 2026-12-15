@@ -1,16 +1,13 @@
-import type { FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
 import PasswordInput from "@/components/auth/PasswordInput";
 import Button from "@/components/common/Button";
 import Input from "@/components/common/Input";
+import { passwordRegisterSchema } from "@/schemas/auth.schemas";
 
-interface RegisterValues {
-  first_name: string;
-  last_name: string;
-  email: string;
-  password: string;
-  confirm_password: string;
-}
+type RegisterValues = z.infer<typeof passwordRegisterSchema>;
 
 interface PasswordRegisterFormProps {
   loading?: boolean;
@@ -21,31 +18,21 @@ export default function PasswordRegisterForm({
   loading = false,
   onSubmit,
 }: PasswordRegisterFormProps) {
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const form = new FormData(event.currentTarget);
-
-    onSubmit({
-      first_name: String(form.get("first_name") ?? ""),
-      last_name: String(form.get("last_name") ?? ""),
-      email: String(form.get("email") ?? ""),
-      password: String(form.get("password") ?? ""),
-      confirm_password: String(form.get("confirm_password") ?? ""),
-    });
-  }
+  const { register, handleSubmit, formState: { errors, isSubmitting } } =
+    useForm<RegisterValues>({ resolver: zodResolver(passwordRegisterSchema) });
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className="two">
-        <Input label="First name" name="first_name" autoComplete="given-name" />
+        <Input label="First name" {...register("first_name")} error={errors.first_name?.message} autoComplete="given-name" />
 
-        <Input label="Last name" name="last_name" autoComplete="family-name" />
+        <Input label="Last name" {...register("last_name")} error={errors.last_name?.message} autoComplete="family-name" />
       </div>
 
       <Input
         label="Email address"
-        name="email"
+        {...register("email")}
+        error={errors.email?.message}
         type="email"
         autoComplete="email"
         required
@@ -53,14 +40,16 @@ export default function PasswordRegisterForm({
 
       <PasswordInput
         label="Password"
-        name="password"
+        {...register("password")}
+        error={errors.password?.message}
         autoComplete="new-password"
         required
       />
 
       <PasswordInput
         label="Confirm password"
-        name="confirm_password"
+        {...register("confirm_password")}
+        error={errors.confirm_password?.message}
         autoComplete="new-password"
         required
       />
@@ -69,7 +58,7 @@ export default function PasswordRegisterForm({
         Use a long, unique password you don't use elsewhere.
       </p>
 
-      <Button type="submit" loading={loading} fullWidth>
+      <Button type="submit" loading={loading || isSubmitting} fullWidth>
         Create account
       </Button>
     </form>

@@ -1,9 +1,10 @@
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, Ref } from "react";
 import { useId } from "react";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  ref?: Ref<HTMLInputElement>;
 }
 
 export default function Input({
@@ -11,6 +12,7 @@ export default function Input({
   error,
   id,
   className = "",
+  ref,
   ...props
 }: InputProps) {
   const generatedId = useId();
@@ -27,6 +29,7 @@ export default function Input({
       <input
         {...props}
         id={inputId}
+        ref={ref}
         className={`form-control ${error ? "is-invalid" : ""} ${className}`}
         aria-invalid={Boolean(error)}
         aria-describedby={

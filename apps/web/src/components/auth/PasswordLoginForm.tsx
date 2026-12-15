@@ -1,4 +1,5 @@
-import type { FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { Link } from "react-router";
 
 import PasswordInput from "@/components/auth/PasswordInput";
@@ -6,6 +7,7 @@ import Button from "@/components/common/Button";
 import Input from "@/components/common/Input";
 
 import { PATHS } from "@/routes/paths";
+import { emailLoginSchema, mobileLoginSchema } from "@/schemas/auth.schemas";
 
 import type { PasswordMethod } from "@/types/auth.types";
 
@@ -25,22 +27,16 @@ export default function PasswordLoginForm({
 }: PasswordLoginFormProps) {
   const isEmail = method === "email_password";
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const form = new FormData(event.currentTarget);
-
-    onSubmit({
-      identifier: String(form.get("identifier") ?? ""),
-      password: String(form.get("password") ?? ""),
-    });
-  }
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<{
+    identifier: string; password: string;
+  }>({ resolver: zodResolver(isEmail ? emailLoginSchema : mobileLoginSchema) });
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <Input
         label={isEmail ? "Email address" : "Mobile number"}
-        name="identifier"
+        {...register("identifier")}
+        error={errors.identifier?.message}
         type={isEmail ? "email" : "tel"}
         autoComplete={isEmail ? "email" : "tel"}
         required
@@ -48,7 +44,8 @@ export default function PasswordLoginForm({
 
       <PasswordInput
         label="Password"
-        name="password"
+        {...register("password")}
+        error={errors.password?.message}
         autoComplete="current-password"
         required
       />
@@ -61,7 +58,7 @@ export default function PasswordLoginForm({
         </div>
       )}
 
-      <Button type="submit" loading={loading} fullWidth>
+      <Button type="submit" loading={loading || isSubmitting} fullWidth>
         Sign in
       </Button>
     </form>
