@@ -89,3 +89,16 @@ class User(AbstractBaseUser, PermissionsMixin, BaseModel):
 
     def get_short_name(self) -> str:
         return self.first_name or self.email or self.mobile or str(self.uuid)
+
+
+class LoginAttemptBucket(models.Model):
+    """Short-lived, shared rate-limit counter; no raw identifier or IP stored."""
+
+    key = models.CharField(max_length=64, primary_key=True)
+    window_start = models.DateTimeField()
+    attempts = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["window_start"], name="accounts_attempt_window_idx"),
+        ]

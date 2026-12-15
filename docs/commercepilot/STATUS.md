@@ -1,6 +1,10 @@
 # CommercePilot AI — Live status
 
-## PLT-009A — Shared access and entitlement services (in review)
+## PLT-009B1 — Verified web session and onboarding (in review)
+
+Limited session endpoints, shared attempt counters and atomic owner onboarding. Public signup and mobile auth deferred. See `docs/architecture/web-session-onboarding.md`.
+
+## PLT-009A — Shared access and entitlement services (merged, PR #38)
 
 Default-deny scope checks and read-only entitlement decisions. See `docs/architecture/access-entitlements.md`.
 
