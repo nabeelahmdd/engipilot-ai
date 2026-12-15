@@ -5,7 +5,11 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
 from modules.catalog.models import (
-    AttributeDefinition, AttributeOption, CategoryAttribute, ProductAttributeValue, VariantAttributeValue,
+    AttributeDefinition,
+    AttributeOption,
+    CategoryAttribute,
+    ProductAttributeValue,
+    VariantAttributeValue,
 )
 from tests.catalog_fixtures import make_catalog
 
@@ -21,7 +25,10 @@ def test_decimal_product_attribute() -> None:
         organization=org, category=category, attribute=attribute, is_filterable=True
     )
     value = ProductAttributeValue(
-        organization=org, product=product, attribute=attribute, decimal_value=Decimal("2.5")
+        organization=org,
+        product=product,
+        attribute=attribute,
+        decimal_value=Decimal("2.5"),
     )
     value.full_clean()
     value.save()
@@ -33,7 +40,9 @@ def test_boolean_false_is_valid() -> None:
     attr = AttributeDefinition.objects.create(
         organization=org, code="WATERPROOF", name="Waterproof", data_type="boolean"
     )
-    CategoryAttribute.objects.create(organization=org, category=category, attribute=attr)
+    CategoryAttribute.objects.create(
+        organization=org, category=category, attribute=attr
+    )
     value = ProductAttributeValue(
         organization=org, product=product, attribute=attr, boolean_value=False
     )
@@ -52,7 +61,9 @@ def test_choice_variant_axis() -> None:
     CategoryAttribute.objects.create(
         organization=org, category=category, attribute=attr, is_variant_axis=True
     )
-    value = VariantAttributeValue(organization=org, variant=variant, attribute=attr, option=option)
+    value = VariantAttributeValue(
+        organization=org, variant=variant, attribute=attr, option=option
+    )
     value.full_clean()
     value.save()
 
@@ -63,7 +74,9 @@ def test_invalid_typed_value(mode: str) -> None:
     attr = AttributeDefinition.objects.create(
         organization=org, code="LENGTH", name="Length", data_type="decimal"
     )
-    CategoryAttribute.objects.create(organization=org, category=category, attribute=attr)
+    CategoryAttribute.objects.create(
+        organization=org, category=category, attribute=attr
+    )
     value = ProductAttributeValue(organization=org, product=product, attribute=attr)
     if mode in {"multiple", "wrong_type"}:
         value.text_value = "incorrect"
@@ -81,6 +94,8 @@ def test_attribute_must_be_configured() -> None:
     attr = AttributeDefinition.objects.create(
         organization=org, code="LENGTH", name="Length", data_type="integer"
     )
-    value = ProductAttributeValue(organization=org, product=product, attribute=attr, integer_value=3)
+    value = ProductAttributeValue(
+        organization=org, product=product, attribute=attr, integer_value=3
+    )
     with pytest.raises(ValidationError, match="not configured"):
         value.full_clean()

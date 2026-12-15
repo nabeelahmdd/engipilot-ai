@@ -9,7 +9,7 @@ PERMISSIONS = [
     "catalog.archive",
     "assortment.read",
     "assortment.manage",
-    "pricing.manage"
+    "pricing.manage",
 ]
 GRANTS = {
     "OWNER": [
@@ -19,7 +19,7 @@ GRANTS = {
         "catalog.archive",
         "assortment.read",
         "assortment.manage",
-        "pricing.manage"
+        "pricing.manage",
     ],
     "ORG_ADMIN": [
         "catalog.read",
@@ -28,26 +28,13 @@ GRANTS = {
         "catalog.archive",
         "assortment.read",
         "assortment.manage",
-        "pricing.manage"
+        "pricing.manage",
     ],
     "ORG_MEMBER": [],
-    "STORE_MANAGER": [
-        "catalog.read",
-        "assortment.read",
-        "assortment.manage"
-    ],
-    "INVENTORY_CLERK": [
-        "catalog.read",
-        "assortment.read"
-    ],
-    "CASHIER": [
-        "catalog.read",
-        "assortment.read"
-    ],
-    "STORE_VIEWER": [
-        "catalog.read",
-        "assortment.read"
-    ]
+    "STORE_MANAGER": ["catalog.read", "assortment.read", "assortment.manage"],
+    "INVENTORY_CLERK": ["catalog.read", "assortment.read"],
+    "CASHIER": ["catalog.read", "assortment.read"],
+    "STORE_VIEWER": ["catalog.read", "assortment.read"],
 }
 
 

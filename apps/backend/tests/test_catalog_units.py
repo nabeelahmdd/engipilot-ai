@@ -13,7 +13,10 @@ pytestmark = pytest.mark.django_db
 def test_decimal_packaging_conversion() -> None:
     org, _, _, _, variant = make_catalog()
     package = ProductPackaging(
-        organization=org, variant=variant, name="Box", code="BOX",
+        organization=org,
+        variant=variant,
+        name="Box",
+        code="BOX",
         conversion_factor=Decimal("24"),
     )
     package.full_clean()
@@ -29,7 +32,10 @@ def test_invalid_conversion_rejected_by_database(factor: str) -> None:
     org, _, _, _, variant = make_catalog()
     with pytest.raises(IntegrityError), transaction.atomic():
         ProductPackaging.objects.create(
-            organization=org, variant=variant, name="Box", code="BOX",
+            organization=org,
+            variant=variant,
+            name="Box",
+            code="BOX",
             conversion_factor=Decimal(factor),
         )
 

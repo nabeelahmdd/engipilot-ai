@@ -15,37 +15,54 @@ pytestmark = pytest.mark.django_db
 
 def test_store_specific_price() -> None:
     org, _, _, _, variant = make_catalog()
-    first = StoreAssortment.objects.create(organization=org, store=make_store(org), variant=variant)
+    first = StoreAssortment.objects.create(
+        organization=org, store=make_store(org), variant=variant
+    )
     second = StoreAssortment.objects.create(
-        organization=org, store=make_store(org, "SECOND"), variant=variant,
+        organization=org,
+        store=make_store(org, "SECOND"),
+        variant=variant,
         selling_price_override=Decimal("5.00"),
     )
     assert first.selling_price_override is None
     assert second.selling_price_override == Decimal("5.00")
     with pytest.raises(IntegrityError), transaction.atomic():
-        StoreAssortment.objects.create(organization=org, store=first.store, variant=variant)
+        StoreAssortment.objects.create(
+            organization=org, store=first.store, variant=variant
+        )
 
 
 def test_primary_product_image_unique() -> None:
     org, _, _, product, _ = make_catalog()
     ProductImage.objects.create(
-        organization=org, product=product, storage_key="catalog/first.png", is_primary=True
+        organization=org,
+        product=product,
+        storage_key="catalog/first.png",
+        is_primary=True,
     )
     with pytest.raises(IntegrityError), transaction.atomic():
         ProductImage.objects.create(
-            organization=org, product=product, storage_key="catalog/second.png", is_primary=True
+            organization=org,
+            product=product,
+            storage_key="catalog/second.png",
+            is_primary=True,
         )
 
 
 def test_catalog_roles_are_least_privilege() -> None:
-    assert RolePermission.objects.filter(role__code="OWNER", permission__code="catalog.create").exists()
+    assert RolePermission.objects.filter(
+        role__code="OWNER", permission__code="catalog.create"
+    ).exists()
     assert RolePermission.objects.filter(
         role__code="STORE_MANAGER", permission__code="assortment.manage"
     ).exists()
     assert not RolePermission.objects.filter(
-        role__scope="store", permission__code__in=["catalog.create", "catalog.update", "pricing.manage"]
+        role__scope="store",
+        permission__code__in=["catalog.create", "catalog.update", "pricing.manage"],
     ).exists()
-    migration = import_module("modules.catalog.migrations.0003_seed_catalog_permissions")
+    migration = import_module(
+        "modules.catalog.migrations.0003_seed_catalog_permissions"
+    )
     count = RolePermission.objects.count()
     with connection.schema_editor(atomic=False) as editor:
         migration.seed_permissions(apps, editor)

@@ -27,9 +27,7 @@ class Migration(migrations.Migration):
                 "REFERENCES catalog_category (id, organization_id) "
                 "ON DELETE RESTRICT ON UPDATE RESTRICT"
             ),
-            reverse_sql=(
-                "ALTER TABLE catalog_product DROP CONSTRAINT cat_tenant_fk_2"
-            ),
+            reverse_sql=("ALTER TABLE catalog_product DROP CONSTRAINT cat_tenant_fk_2"),
         ),
         migrations.RunSQL(
             sql=(
@@ -39,9 +37,7 @@ class Migration(migrations.Migration):
                 "REFERENCES catalog_brand (id, organization_id) "
                 "ON DELETE RESTRICT ON UPDATE RESTRICT"
             ),
-            reverse_sql=(
-                "ALTER TABLE catalog_product DROP CONSTRAINT cat_tenant_fk_3"
-            ),
+            reverse_sql=("ALTER TABLE catalog_product DROP CONSTRAINT cat_tenant_fk_3"),
         ),
         migrations.RunSQL(
             sql=(

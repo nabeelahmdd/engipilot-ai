@@ -16,7 +16,9 @@ def test_catalog_and_product_activation() -> None:
     product.full_clean()
     product.save()
     assert variant.organization == org
-    missing = Product(organization=org, category=category, name="New", code="NEW", status="active")
+    missing = Product(
+        organization=org, category=category, name="New", code="NEW", status="active"
+    )
     with pytest.raises(ValidationError, match="active default SKU"):
         missing.full_clean()
 
@@ -51,7 +53,11 @@ def test_at_most_one_default_variant() -> None:
     org, _, unit, product, _ = make_catalog()
     with pytest.raises(IntegrityError), transaction.atomic():
         ProductVariant.objects.create(
-            organization=org, product=product, sku="OTHER", base_unit=unit, is_default=True
+            organization=org,
+            product=product,
+            sku="OTHER",
+            base_unit=unit,
+            is_default=True,
         )
 
 
