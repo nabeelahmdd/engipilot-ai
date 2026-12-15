@@ -1,6 +1,14 @@
 # CommercePilot AI — Live status
 
-## PLT-004 — Universal catalog schema (in review)
+## PLT-005 — Inventory schema (in review)
+
+Twelve inventory models, tenant and parent foreign keys, immutable stock
+movement ledger, location/lot/serial tracking, adjustment/transfer/count and
+reorder policy schema. Posting, reconciliation, FEFO, RBAC enforcement and
+stock deduction are future services. See `docs/architecture/inventory-engine.md`.
+
+
+## PLT-004 — Universal catalog schema (merged, PR #32)
 
 One catalog app, fourteen models, tenant-safe relationships, typed attributes,
 barcode identifiers, decimal packaging and store assortment. No inventory

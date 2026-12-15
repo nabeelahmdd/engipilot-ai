@@ -42,6 +42,15 @@ def test_default_roles_and_scope() -> None:
         "assortment.read",
         "assortment.manage",
         "pricing.manage",
+        "inventory.read",
+        "inventory.receive",
+        "inventory.adjust",
+        "inventory.transfer",
+        "inventory.count",
+        "inventory.count_approve",
+        "inventory.location_manage",
+        "inventory.cost_read",
+        "inventory.reorder_manage",
     }
 
 
