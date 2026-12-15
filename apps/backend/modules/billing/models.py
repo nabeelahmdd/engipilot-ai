@@ -246,7 +246,7 @@ class Subscription(AuditedModel):
                 name="bill_subscription_provider_valid",
             ),
             models.CheckConstraint(
-                condition=(models.Q(provider="internal", external_subscription_id__isnull=True) | (~models.Q(provider="internal") & models.Q(external_subscription_id__isnull=False) & ~models.Q(external_subscription_id="") & models.Q(external_subscription_id=Trim("external_subscription_id"))),
+                condition=(models.Q(provider="internal", external_subscription_id__isnull=True) | (~models.Q(provider="internal") & models.Q(external_subscription_id__isnull=False) & ~models.Q(external_subscription_id="") & models.Q(external_subscription_id=Trim("external_subscription_id")))),
                 name="bill_subscription_provider_pair",
             ),
         ]
