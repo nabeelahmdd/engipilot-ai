@@ -1,3 +1,8 @@
+## PLT-006 — Suppliers and purchases (in review)
+
+Fifteen procurement models, tenant constraints and supplier payable schema.
+See `docs/architecture/suppliers-purchases.md`. Posting services deferred.
+
 # CommercePilot AI — Live status
 
 ## PLT-005 — Inventory schema (in review)
