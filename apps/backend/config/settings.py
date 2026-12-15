@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "modules.core.apps.CoreConfig",
     "modules.accounts.apps.AccountsConfig",
     "modules.organizations.apps.OrganizationsConfig",
+    "modules.billing.apps.BillingConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

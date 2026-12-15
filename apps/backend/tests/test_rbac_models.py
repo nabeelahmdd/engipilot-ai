@@ -21,7 +21,21 @@ def test_default_roles_and_scope() -> None:
     }
     assert Role.objects.filter(scope="organization").count() == 3
     assert Role.objects.filter(scope="store").count() == 4
-    assert Permission.objects.count() == 11
+    assert set(Permission.objects.values_list("code", flat=True)) == {
+        "organization.read",
+        "organization.update",
+        "store.read",
+        "store.create",
+        "store.update",
+        "staff.read",
+        "staff.invite",
+        "staff.manage",
+        "staff.revoke",
+        "role.read",
+        "role.assign",
+        "billing.read",
+        "billing.manage",
+    }
 
 
 def test_cashier_and_member_have_no_staff_management_grants() -> None:
