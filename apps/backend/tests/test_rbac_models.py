@@ -35,6 +35,13 @@ def test_default_roles_and_scope() -> None:
         "role.assign",
         "billing.read",
         "billing.manage",
+        "catalog.read",
+        "catalog.create",
+        "catalog.update",
+        "catalog.archive",
+        "assortment.read",
+        "assortment.manage",
+        "pricing.manage",
     }
 
 
