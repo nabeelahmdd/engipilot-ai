@@ -476,7 +476,7 @@ class ProductIdentifier(AuditedModel):
     def clean(self) -> None:
         super().clean()
         self.normalize()
-        if self.packaging_id and self.packaging.variant_id != self.variant_id:
+        if self.packaging is not None and self.packaging.variant_id != self.variant_id:
             raise ValidationError({"packaging": "Packaging must belong to the SKU."})
 
     def save(self, *args: Any, **kwargs: Any) -> None:
@@ -533,7 +533,7 @@ class ProductImage(AuditedModel):
 
     def clean(self) -> None:
         super().clean()
-        if self.variant_id and self.variant.product_id != self.product_id:
+        if self.variant is not None and self.variant.product_id != self.product_id:
             raise ValidationError({"variant": "Variant must belong to the product."})
 
     def __str__(self) -> str:
@@ -803,7 +803,7 @@ class ProductAttributeValue(AuditedModel):
                 "choice": self.option_id,
             },
         )
-        if self.option_id and self.option.attribute_id != self.attribute_id:
+        if self.option is not None and self.option.attribute_id != self.attribute_id:
             raise ValidationError({"option": "Option belongs to another attribute."})
 
     def __str__(self) -> str:
@@ -919,7 +919,7 @@ class VariantAttributeValue(AuditedModel):
                 "choice": self.option_id,
             },
         )
-        if self.option_id and self.option.attribute_id != self.attribute_id:
+        if self.option is not None and self.option.attribute_id != self.attribute_id:
             raise ValidationError({"option": "Option belongs to another attribute."})
 
     def __str__(self) -> str:
