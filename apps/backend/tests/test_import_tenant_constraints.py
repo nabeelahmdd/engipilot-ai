@@ -7,7 +7,7 @@ from django.db import IntegrityError, connection, transaction
 from modules.billing.models import Feature
 from modules.imports.models import ImportFieldReview
 from modules.organizations.models import RolePermission
-from tests.import_fixtures import make_import, make_row, make_commit
+from tests.import_fixtures import make_commit, make_import, make_row
 
 pytestmark = pytest.mark.django_db
 
@@ -27,7 +27,9 @@ def test_review_must_match_row_template_version():
     row = make_row(first)
     with pytest.raises(IntegrityError), transaction.atomic():
         ImportFieldReview.objects.create(
-            organization=first[0], import_row=row, template_version=first[3],
+            organization=first[0],
+            import_row=row,
+            template_version=first[3],
             template_field=second[4]["name"],
         )
 

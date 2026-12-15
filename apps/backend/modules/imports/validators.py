@@ -42,7 +42,9 @@ def validate_normalization(value: Any) -> None:
     if "trim" in value and not isinstance(value["trim"], bool):
         raise ValidationError("Trim must be Boolean.")
     if "date_format" in value and value["date_format"] not in (
-        "%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y"
+        "%Y-%m-%d",
+        "%d/%m/%Y",
+        "%m/%d/%Y",
     ):
         raise ValidationError("Unsupported date format.")
     if value.get("decimal_separator", ".") not in (".", ","):

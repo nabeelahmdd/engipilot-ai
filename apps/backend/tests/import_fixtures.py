@@ -5,8 +5,12 @@ from django.utils import timezone
 
 from modules.accounts.models import User
 from modules.imports.models import (
-    ImportTemplate, ImportTemplateVersion, ImportTemplateField, ImportJob,
-    ImportRow, ImportCommit,
+    ImportCommit,
+    ImportJob,
+    ImportRow,
+    ImportTemplate,
+    ImportTemplateField,
+    ImportTemplateVersion,
 )
 from tests.organization_fixtures import make_org
 
@@ -16,19 +20,31 @@ def make_import(slug="import-business"):
     actor = User.objects.create_user(f"{uuid4().hex}@example.com")
     ct = ContentType.objects.get(app_label="catalog", model="brand")
     template = ImportTemplate.objects.create(
-        organization=org, content_type=ct, registry_key="catalog.brand",
-        name="Brand import", code="BRANDS",
+        organization=org,
+        content_type=ct,
+        registry_key="catalog.brand",
+        name="Brand import",
+        code="BRANDS",
     )
     version = ImportTemplateVersion.objects.create(
-        organization=org, template=template, content_type=ct, scope="organization",
+        organization=org,
+        template=template,
+        content_type=ct,
+        scope="organization",
         matching_fields=["slug"],
     )
     fields = {}
     for name in ("slug", "name"):
         fields[name] = ImportTemplateField.objects.create(
-            organization=org, template_version=version, field_name=name,
-            column_name=name, display_name=name.title(), data_type="text",
-            is_required=True, required_on_create=True, allow_update=name != "slug",
+            organization=org,
+            template_version=version,
+            field_name=name,
+            column_name=name,
+            display_name=name.title(),
+            data_type="text",
+            is_required=True,
+            required_on_create=True,
+            allow_update=name != "slug",
         )
     version.status = "published"
     version.published_by = actor
@@ -37,9 +53,15 @@ def make_import(slug="import-business"):
     version.full_clean()
     version.save()
     job = ImportJob.objects.create(
-        organization=org, template_version=version, content_type=ct,
-        scope="organization", uploaded_by=actor, file_storage_key="private/brands.csv",
-        original_filename="brands.csv", file_checksum="b" * 64, file_size=100,
+        organization=org,
+        template_version=version,
+        content_type=ct,
+        scope="organization",
+        uploaded_by=actor,
+        file_storage_key="private/brands.csv",
+        original_filename="brands.csv",
+        file_checksum="b" * 64,
+        file_size=100,
         file_type="csv",
     )
     return org, actor, template, version, fields, job
@@ -48,8 +70,12 @@ def make_import(slug="import-business"):
 def make_row(data, number=1, **kwargs):
     org, _, _, version, _, job = data
     fields = dict(
-        organization=org, import_job=job, template_version=version,
-        content_type=job.content_type, row_number=number, action="create",
+        organization=org,
+        import_job=job,
+        template_version=version,
+        content_type=job.content_type,
+        row_number=number,
+        action="create",
         raw_data={"slug": "honda", "name": "Honda"},
         cleaned_data={"slug": "honda", "name": "Honda"},
         matching_data={"slug": "honda"},
@@ -62,9 +88,13 @@ def make_row(data, number=1, **kwargs):
 def make_commit(data, row, **kwargs):
     org, actor, _, _, _, job = data
     fields = dict(
-        organization=org, import_job=job, committed_by=actor,
-        request_fingerprint="c" * 64, commit_type="selected",
-        selected_rows=[str(row.uuid)], requested_revisions={str(row.uuid): row.review_revision},
+        organization=org,
+        import_job=job,
+        committed_by=actor,
+        request_fingerprint="c" * 64,
+        commit_type="selected",
+        selected_rows=[str(row.uuid)],
+        requested_revisions={str(row.uuid): row.review_revision},
         requested_count=1,
     )
     fields.update(kwargs)

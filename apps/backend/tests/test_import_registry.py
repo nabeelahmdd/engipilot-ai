@@ -17,23 +17,35 @@ def test_registered_fields_exist_and_match_metadata():
             assert not field_metadata(key, name)["allow_update"]
 
 
-@pytest.mark.parametrize("key", [
-    "accounts.user", "inventory.inventorybalance", "inventory.stockmovement",
-    "organizations.role", "billing.subscription", "sales.sale",
-])
+@pytest.mark.parametrize(
+    "key",
+    [
+        "accounts.user",
+        "inventory.inventorybalance",
+        "inventory.stockmovement",
+        "organizations.role",
+        "billing.subscription",
+        "sales.sale",
+    ],
+)
 def test_registry_denies_unregistered_targets(key):
     with pytest.raises(ValidationError):
         get_target(key)
 
 
-@pytest.mark.parametrize("name", ["organization", "id", "uuid", "created_by", "archived_at"])
+@pytest.mark.parametrize(
+    "name", ["organization", "id", "uuid", "created_by", "archived_at"]
+)
 def test_registry_denies_system_fields(name):
     with pytest.raises(ValidationError):
         field_metadata("catalog.productvariant", name)
 
 
 def test_pricing_and_credit_permissions():
-    assert field_metadata("catalog.productvariant", "selling_price")["permission"] == "pricing.manage"
+    assert (
+        field_metadata("catalog.productvariant", "selling_price")["permission"]
+        == "pricing.manage"
+    )
     assert get_target("catalog.storeassortment").scope == "store"
     with pytest.raises(ValidationError):
         field_metadata("sales.customer", "credit_limit")

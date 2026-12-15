@@ -13,18 +13,27 @@ def test_edit_resets_approval_and_retains_history():
     org, actor, _, version, fields, _ = data
     row = make_row(data)
     review = ImportFieldReview.objects.create(
-        organization=org, import_row=row, template_version=version,
-        template_field=fields["name"], proposed_value="Honda",
-        reviewed_value="Honda", decision="approved", reviewed_by=actor,
+        organization=org,
+        import_row=row,
+        template_version=version,
+        template_field=fields["name"],
+        proposed_value="Honda",
+        reviewed_value="Honda",
+        decision="approved",
+        reviewed_by=actor,
         reviewed_at=timezone.now(),
     )
     review.full_clean()
     row.review_revision = 2
     row.save()
     edited = ImportFieldReview.objects.create(
-        organization=org, import_row=row, template_version=version,
-        template_field=fields["name"], revision=2,
-        proposed_value="Honda", reviewed_value="Honda Motors",
+        organization=org,
+        import_row=row,
+        template_version=version,
+        template_field=fields["name"],
+        revision=2,
+        proposed_value="Honda",
+        reviewed_value="Honda Motors",
     )
     edited.full_clean()
     assert row.field_reviews.count() == 2
@@ -39,14 +48,19 @@ def test_review_requires_actor_and_unique_revision():
     org, _, _, version, fields, _ = data
     row = make_row(data)
     review = ImportFieldReview.objects.create(
-        organization=org, import_row=row, template_version=version,
-        template_field=fields["name"], proposed_value="Honda",
+        organization=org,
+        import_row=row,
+        template_version=version,
+        template_field=fields["name"],
+        proposed_value="Honda",
     )
     review.decision = "rejected"
     with pytest.raises(IntegrityError), transaction.atomic():
         review.save()
     with pytest.raises(IntegrityError), transaction.atomic():
         ImportFieldReview.objects.create(
-            organization=org, import_row=row, template_version=version,
+            organization=org,
+            import_row=row,
+            template_version=version,
             template_field=fields["name"],
         )

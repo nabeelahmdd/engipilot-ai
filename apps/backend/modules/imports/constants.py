@@ -11,4 +11,9 @@ IMPORT_COMMIT = "import.commit"
 IMPORT_CANCEL = "import.cancel"
 IMPORT_EXPORT = "import.export"
 
-SOURCE_FEATURES = {"csv": "imports.csv", "xlsx": "imports.xlsx", "pdf": "imports.pdf", "image": "imports.image"}
+SOURCE_FEATURES = {
+    "csv": "imports.csv",
+    "xlsx": "imports.xlsx",
+    "pdf": "imports.pdf",
+    "image": "imports.image",
+}

@@ -49,8 +49,12 @@ def test_duplicate_columns_and_null_policy():
     org, _, _, version, fields, _ = make_import()
     with pytest.raises(IntegrityError), transaction.atomic():
         ImportTemplateField.objects.create(
-            organization=org, template_version=version, field_name="description",
-            column_name="name", display_name="Description", data_type="text",
+            organization=org,
+            template_version=version,
+            field_name="description",
+            column_name="name",
+            display_name="Description",
+            data_type="text",
         )
     field = fields["name"]
     field.blank_policy = "null"

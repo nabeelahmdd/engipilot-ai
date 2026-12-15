@@ -16,7 +16,11 @@ def test_created_and_modified_staging_does_not_write_business_data():
     assert not Brand.objects.filter(organization=data[0]).exists()
     brand = Brand.objects.create(organization=data[0], name="Old", slug="honda")
     update = make_row(
-        data, 2, action="update", object_id=brand.pk, created_data={},
+        data,
+        2,
+        action="update",
+        object_id=brand.pk,
+        created_data={},
         modified_data={"name": {"old": "Old", "new": "New"}},
         existing_data={"name": "Old"},
     )
@@ -40,8 +44,13 @@ def test_row_action_shape_and_json_database_check():
 
 def test_modified_data_requires_old_and_new():
     data = make_import()
-    row = make_row(data, action="update", object_id=1, created_data={},
-                   modified_data={"name": "New"})
+    row = make_row(
+        data,
+        action="update",
+        object_id=1,
+        created_data={},
+        modified_data={"name": "New"},
+    )
     with pytest.raises(ValidationError, match="old and new"):
         row.full_clean()
 
@@ -57,7 +66,11 @@ def test_duplicate_row_and_uncommitted_applied_values():
 
 
 def test_invalid_row_cannot_be_approved():
-    row = make_row(make_import(), action="invalid", status="approved",
-                   validation_errors={"name": "Required"})
+    row = make_row(
+        make_import(),
+        action="invalid",
+        status="approved",
+        validation_errors={"name": "Required"},
+    )
     with pytest.raises(ValidationError, match="Invalid change row"):
         row.full_clean()

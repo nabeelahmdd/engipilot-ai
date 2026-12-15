@@ -4,7 +4,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from modules.catalog.models import Brand
-from tests.import_fixtures import make_import, make_row, make_commit
+from tests.import_fixtures import make_commit, make_import, make_row
 
 pytestmark = pytest.mark.django_db
 

@@ -12,7 +12,7 @@ PERMISSIONS = [
     "import.reject",
     "import.commit",
     "import.cancel",
-    "import.export"
+    "import.export",
 ]
 GRANTS = {
     "OWNER": [
@@ -25,7 +25,7 @@ GRANTS = {
         "import.reject",
         "import.commit",
         "import.cancel",
-        "import.export"
+        "import.export",
     ],
     "ORG_ADMIN": [
         "import.template_read",
@@ -37,7 +37,7 @@ GRANTS = {
         "import.reject",
         "import.commit",
         "import.cancel",
-        "import.export"
+        "import.export",
     ],
     "ORG_MEMBER": [],
     "STORE_MANAGER": [
@@ -49,21 +49,19 @@ GRANTS = {
         "import.reject",
         "import.commit",
         "import.cancel",
-        "import.export"
+        "import.export",
     ],
-    "INVENTORY_CLERK": [
-        "import.template_read",
-        "import.read",
-        "import.upload"
-    ],
+    "INVENTORY_CLERK": ["import.template_read", "import.read", "import.upload"],
     "CASHIER": [],
-    "STORE_VIEWER": []
+    "STORE_VIEWER": [],
 }
 
 
 def seed_permissions(apps, schema_editor):
     feature_model = apps.get_model("billing", "Feature")
-    feature, _ = feature_model.objects.using(schema_editor.connection.alias).get_or_create(
+    feature, _ = feature_model.objects.using(
+        schema_editor.connection.alias
+    ).get_or_create(
         code="imports.xlsx",
         defaults={"name": "XLSX import", "feature_type": "boolean", "unit": ""},
     )
