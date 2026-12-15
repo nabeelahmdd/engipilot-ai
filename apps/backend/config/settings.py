@@ -70,6 +70,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "modules.accounts.session_middleware.AuthVersionMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
@@ -148,3 +149,12 @@ SECURE_SSL_REDIRECT = ENVIRONMENT == "production"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+
+
+# Enable only after verified account provisioning and trusted ingress are configured.
+INVENTORY_WEB_LOGIN_ENABLED = (
+    os.environ.get("INVENTORY_WEB_LOGIN_ENABLED", "false").lower() == "true"
+)
+SESSION_COOKIE_NAME = "inventory_sessionid"
+CSRF_COOKIE_NAME = "inventory_csrftoken"
+SESSION_COOKIE_AGE = 60 * 60 * 12
