@@ -46,8 +46,14 @@ def test_history_and_scheduled_cancellation() -> None:
 
 
 @pytest.mark.parametrize(
-    "case", ["backward_period", "missing_trial_end", "active_ended",
-             "expired_without_end", "cancelled_without_cancel_time"]
+    "case",
+    [
+        "backward_period",
+        "missing_trial_end",
+        "active_ended",
+        "expired_without_end",
+        "cancelled_without_cancel_time",
+    ],
 )
 def test_subscription_lifecycle_constraints(case: str) -> None:
     sub = make_subscription(make_org(), make_price())
@@ -74,7 +80,9 @@ def test_provider_reference_is_required_and_unique() -> None:
     first.external_subscription_id = "sub_test"
     first.save()
     duplicate = make_subscription(
-        make_org("second"), price, provider="stripe",
+        make_org("second"),
+        price,
+        provider="stripe",
         external_subscription_id="sub_test",
     )
     with pytest.raises(IntegrityError), transaction.atomic():

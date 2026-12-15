@@ -16,7 +16,8 @@ def make_counter() -> UsageCounter:
     sub = make_subscription(org, make_price())
     sub.save()
     return UsageCounter(
-        organization=org, subscription=sub,
+        organization=org,
+        subscription=sub,
         feature=Feature.objects.get(code="imports.pages"),
         period_start=sub.current_period_start,
         period_end=sub.current_period_end,
