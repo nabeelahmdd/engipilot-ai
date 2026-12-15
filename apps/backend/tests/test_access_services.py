@@ -35,9 +35,7 @@ def test_owner_has_store_permission_but_no_unknown_permission():
     assert scope.store_id == store.pk
     assert scope.organization_id == org.pk
     with pytest.raises(PermissionDenied):
-        authorize(
-            actor=actor, organization_uuid=org.uuid, permission="unknown.write"
-        )
+        authorize(actor=actor, organization_uuid=org.uuid, permission="unknown.write")
 
 
 def test_store_membership_does_not_grant_org_scope():
@@ -52,16 +50,17 @@ def test_store_membership_does_not_grant_org_scope():
         store=store,
         role=Role.objects.get(code="CASHIER"),
     )
-    assert authorize(
-        actor=actor,
-        organization_uuid=org.uuid,
-        store_uuid=store.uuid,
-        permission="sale.complete",
-    ).store_id == store.pk
-    with pytest.raises(PermissionDenied):
+    assert (
         authorize(
-            actor=actor, organization_uuid=org.uuid, permission="sale.complete"
-        )
+            actor=actor,
+            organization_uuid=org.uuid,
+            store_uuid=store.uuid,
+            permission="sale.complete",
+        ).store_id
+        == store.pk
+    )
+    with pytest.raises(PermissionDenied):
+        authorize(actor=actor, organization_uuid=org.uuid, permission="sale.complete")
     with pytest.raises(ScopeNotFound):
         authorize(
             actor=actor,
@@ -171,7 +170,10 @@ def test_expired_trial_and_past_due_deny():
     price = make_price()
     now = timezone.now()
     sub = make_subscription(
-        org, price, status="trialing", started_at=now - timedelta(days=2),
+        org,
+        price,
+        status="trialing",
+        started_at=now - timedelta(days=2),
         current_period_start=now - timedelta(days=2),
         trial_ends_at=now - timedelta(days=1),
     )
