@@ -1,6 +1,10 @@
 # CommercePilot AI — Live status
 
-## PLT-008B — Deterministic analytics (in review)
+## PLT-009A — Shared access and entitlement services (in review)
+
+Default-deny scope checks and read-only entitlement decisions. See `docs/architecture/access-entitlements.md`.
+
+## PLT-008B — Deterministic analytics (merged, PR #37)
 
 Five reporting models and rule/insight schema. See `docs/architecture/deterministic-analytics.md`. Aggregation services deferred.
 
