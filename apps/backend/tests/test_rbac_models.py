@@ -78,6 +78,16 @@ def test_default_roles_and_scope() -> None:
         "sale.refund",
         "sale.cost_read",
         "sale.payment_record",
+        "import.template_read",
+        "import.template_manage",
+        "import.read",
+        "import.upload",
+        "import.review",
+        "import.approve",
+        "import.reject",
+        "import.commit",
+        "import.cancel",
+        "import.export",
     }
 
 

@@ -1,6 +1,10 @@
 # CommercePilot AI — Live status
 
-## PLT-007 — Sales and POS schema (in review)
+## PLT-008A — Generic imports (in review)
+
+Seven models and nine registered import targets. Review revisions and selective commit staging; services deferred. See `docs/architecture/generic-import-engine.md`.
+
+## PLT-007 — Sales and POS schema (merged, PR #35)
 
 Twelve sales models, stock allocation, payments, returns and tenant constraints.
 Checkout services deferred. See `docs/architecture/sales-pos.md`.
