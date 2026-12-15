@@ -1,12 +1,17 @@
 # CommercePilot AI — Live status
 
-## PLT-006 — Suppliers and purchases (in review)
+## PLT-007 — Sales and POS schema (in review)
+
+Twelve sales models, stock allocation, payments, returns and tenant constraints.
+Checkout services deferred. See `docs/architecture/sales-pos.md`.
+
+## PLT-006 — Suppliers and purchases (merged, PR #34)
 
 Fifteen procurement models, tenant constraints and supplier payable schema.
 See `docs/architecture/suppliers-purchases.md`. Posting services deferred.
 
 
-## PLT-005 — Inventory schema (in review)
+## PLT-005 — Inventory schema (merged, PR #33)
 
 Twelve inventory models, tenant and parent foreign keys, immutable stock
 movement ledger, location/lot/serial tracking, adjustment/transfer/count and
