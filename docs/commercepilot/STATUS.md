@@ -1,6 +1,13 @@
 # CommercePilot AI — Live status
 
-## PLT-003 — Billing schema (in review)
+## PLT-004 — Universal catalog schema (in review)
+
+One catalog app, fourteen models, tenant-safe relationships, typed attributes,
+barcode identifiers, decimal packaging and store assortment. No inventory
+balances, product APIs or sale logic. See `docs/architecture/universal-catalog.md`.
+
+
+## PLT-003 — Billing schema (merged, PR #31)
 
 One billing app, nine models, versioned plan pricing, organization-scoped
 subscriptions and usage, provider reference/event deduplication, feature
