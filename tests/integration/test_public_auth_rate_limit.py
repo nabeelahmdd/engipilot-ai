@@ -1,6 +1,7 @@
 """Shared public authentication rate-limit API checks."""
 
 import asyncio
+import hashlib
 import uuid
 from collections.abc import AsyncIterator
 from datetime import timedelta
@@ -23,6 +24,7 @@ from engipilot_ai.modules.identity.tokens import utcnow
 
 
 async def verify_public_rate_limit() -> None:
+    source_ip = f"198.51.100.{uuid.uuid4().int % 254 + 1}"
     engine = create_async_engine(
         get_settings().database_url,
         poolclass=NullPool,
@@ -44,7 +46,12 @@ async def verify_public_rate_limit() -> None:
                 app.dependency_overrides[get_db_session] = db_override
 
                 async with AsyncClient(
-                    transport=ASGITransport(app=app),
+                    # Isolate this run from persistent buckets left by earlier
+                    # local test runs against the development database.
+                    transport=ASGITransport(
+                        app=app,
+                        client=(source_ip, 12345),
+                    ),
                     base_url="http://test",
                 ) as client:
                     resend = "/api/v1/auth/resend-verification"
@@ -75,7 +82,17 @@ async def verify_public_rate_limit() -> None:
                     assert independent.status_code == 202
 
                     async with factory() as session:
-                        buckets = (await session.scalars(select(AuthRateBucket))).all()
+                        expected_keys = {
+                            hashlib.sha256(f"{path}\0{source_ip}".encode()).hexdigest()
+                            for path in (resend, forgot)
+                        }
+                        buckets = (
+                            await session.scalars(
+                                select(AuthRateBucket).where(
+                                    AuthRateBucket.bucket_key.in_(expected_keys)
+                                )
+                            )
+                        ).all()
                         assert len(buckets) == 2
                         assert all(len(b.bucket_key) == 64 for b in buckets)
                         assert all("127.0.0.1" not in b.bucket_key for b in buckets)

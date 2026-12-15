@@ -102,6 +102,7 @@ def test_password_router_excluded_when_method_disabled() -> None:
         "/auth/refresh",
         "/auth/logout",
         "/auth/me",
+        "/auth/capabilities",
         "/auth/email-otp/request",
         "/auth/email-otp/verify",
         "/auth/email-otp/register/request",
