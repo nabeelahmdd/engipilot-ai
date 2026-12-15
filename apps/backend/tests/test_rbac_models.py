@@ -51,6 +51,17 @@ def test_default_roles_and_scope() -> None:
         "inventory.location_manage",
         "inventory.cost_read",
         "inventory.reorder_manage",
+        "supplier.read",
+        "supplier.manage",
+        "purchase.read",
+        "purchase.create",
+        "purchase.approve",
+        "purchase.receive",
+        "purchase.return",
+        "purchase.cost_read",
+        "purchase.invoice_manage",
+        "supplier_payment.read",
+        "supplier_payment.manage",
     }
 
 
