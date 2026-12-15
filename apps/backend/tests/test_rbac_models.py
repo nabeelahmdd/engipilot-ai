@@ -62,6 +62,22 @@ def test_default_roles_and_scope() -> None:
         "purchase.invoice_manage",
         "supplier_payment.read",
         "supplier_payment.manage",
+        "customer.read",
+        "customer.manage",
+        "customer.create",
+        "customer.credit_manage",
+        "pos.register_manage",
+        "pos.session_open",
+        "pos.session_close",
+        "pos.cash_manage",
+        "sale.read",
+        "sale.create",
+        "sale.complete",
+        "sale.discount_approve",
+        "sale.return",
+        "sale.refund",
+        "sale.cost_read",
+        "sale.payment_record",
     }
 
 
