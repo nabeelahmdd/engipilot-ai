@@ -1,4 +1,5 @@
 from decimal import Decimal
+
 import pytest
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -15,25 +16,34 @@ def test_supplier_and_purchase_order():
     order.full_clean()
     line.full_clean()
     product = SupplierProduct.objects.create(
-        organization=org, supplier=supplier, variant=variant,
-        supplier_product_code="SUP-01", currency_code="INR",
+        organization=org,
+        supplier=supplier,
+        variant=variant,
+        supplier_product_code="SUP-01",
+        currency_code="INR",
     )
     product.full_clean()
     assert order.lines.count() == 1
     with pytest.raises(IntegrityError), transaction.atomic():
         Supplier.objects.create(
-            organization=org, name="Duplicate", code=supplier.code,
-            country_code="IN", currency_code="INR",
+            organization=org,
+            name="Duplicate",
+            code=supplier.code,
+            country_code="IN",
+            currency_code="INR",
         )
 
 
-@pytest.mark.parametrize("field,value", [
-    ("base_quantity", Decimal("99")),
-    ("ordered_quantity", Decimal("0")),
-    ("unit_price", Decimal("-1")),
-    ("conversion_factor", Decimal("0")),
-    ("tax_rate", Decimal("101")),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("base_quantity", Decimal("99")),
+        ("ordered_quantity", Decimal("0")),
+        ("unit_price", Decimal("-1")),
+        ("conversion_factor", Decimal("0")),
+        ("tax_rate", Decimal("101")),
+    ],
+)
 def test_order_line_constraints(field, value):
     *_, line = make_purchase()
     setattr(line, field, value)

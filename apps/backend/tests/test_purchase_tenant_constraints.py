@@ -7,8 +7,13 @@ from django.db import IntegrityError, connection, transaction
 
 from modules.organizations.models import RolePermission
 from modules.purchases.models import Supplier, SupplierPaymentAllocation
-from tests.purchase_fixtures import make_purchase, make_receipt, make_invoice, make_payment
 from tests.organization_fixtures import make_org, make_store
+from tests.purchase_fixtures import (
+    make_invoice,
+    make_payment,
+    make_purchase,
+    make_receipt,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -19,7 +24,10 @@ def test_order_tenant_consistency(relation):
     other = make_org("other")
     if relation == "supplier":
         order.supplier = Supplier.objects.create(
-            organization=other, name="Other", code="DIST", country_code="IN",
+            organization=other,
+            name="Other",
+            code="DIST",
+            country_code="IN",
             currency_code="INR",
         )
     else:
@@ -48,14 +56,22 @@ def test_payment_supplier_consistency():
     invoice = make_invoice(data)
     payment = make_payment(data)
     other = Supplier.objects.create(
-        organization=org, name="Other", code="OTHER", country_code="IN", currency_code="INR",
+        organization=org,
+        name="Other",
+        code="OTHER",
+        country_code="IN",
+        currency_code="INR",
     )
     payment.supplier = other
     payment.save()
     with pytest.raises(IntegrityError), transaction.atomic():
         SupplierPaymentAllocation.objects.create(
-            organization=org, supplier=supplier, currency_code="INR",
-            invoice=invoice, payment=payment, allocated_amount=Decimal(1),
+            organization=org,
+            supplier=supplier,
+            currency_code="INR",
+            invoice=invoice,
+            payment=payment,
+            allocated_amount=Decimal(1),
         )
 
 
@@ -67,11 +83,16 @@ def test_permission_seed_is_scoped_and_idempotent():
         role__code="INVENTORY_CLERK", permission__code="purchase.receive"
     ).exists()
     assert not RolePermission.objects.filter(
-        role__scope="store", permission__code__in=[
-            "purchase.cost_read", "supplier_payment.manage", "supplier.manage"
-        ]
+        role__scope="store",
+        permission__code__in=[
+            "purchase.cost_read",
+            "supplier_payment.manage",
+            "supplier.manage",
+        ],
     ).exists()
-    migration = import_module("modules.purchases.migrations.0003_seed_purchase_permissions")
+    migration = import_module(
+        "modules.purchases.migrations.0003_seed_purchase_permissions"
+    )
     count = RolePermission.objects.count()
     with connection.schema_editor(atomic=False) as editor:
         migration.seed_permissions(apps, editor)

@@ -1,4 +1,5 @@
 from decimal import Decimal
+
 import pytest
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -12,9 +13,15 @@ pytestmark = pytest.mark.django_db
 def make_return_line(data, receipt, item, ret):
     org, store, location, variant, *_ = data
     return PurchaseReturnLine(
-        organization=org, store=store, goods_receipt=receipt, purchase_return=ret,
-        receipt_line=item, variant=variant, location=location,
-        return_quantity=Decimal(5), unit_cost=Decimal(11),
+        organization=org,
+        store=store,
+        goods_receipt=receipt,
+        purchase_return=ret,
+        receipt_line=item,
+        variant=variant,
+        location=location,
+        return_quantity=Decimal(5),
+        unit_cost=Decimal(11),
     )
 
 

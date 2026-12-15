@@ -13,7 +13,7 @@ PERMISSIONS = [
     "purchase.cost_read",
     "purchase.invoice_manage",
     "supplier_payment.read",
-    "supplier_payment.manage"
+    "supplier_payment.manage",
 ]
 GRANTS = {
     "OWNER": [
@@ -27,7 +27,7 @@ GRANTS = {
         "purchase.cost_read",
         "purchase.invoice_manage",
         "supplier_payment.read",
-        "supplier_payment.manage"
+        "supplier_payment.manage",
     ],
     "ORG_ADMIN": [
         "supplier.read",
@@ -40,7 +40,7 @@ GRANTS = {
         "purchase.cost_read",
         "purchase.invoice_manage",
         "supplier_payment.read",
-        "supplier_payment.manage"
+        "supplier_payment.manage",
     ],
     "ORG_MEMBER": [],
     "STORE_MANAGER": [
@@ -49,14 +49,11 @@ GRANTS = {
         "purchase.create",
         "purchase.approve",
         "purchase.receive",
-        "purchase.return"
+        "purchase.return",
     ],
-    "INVENTORY_CLERK": [
-        "supplier.read",
-        "purchase.receive"
-    ],
+    "INVENTORY_CLERK": ["supplier.read", "purchase.receive"],
     "CASHIER": [],
-    "STORE_VIEWER": []
+    "STORE_VIEWER": [],
 }
 
 

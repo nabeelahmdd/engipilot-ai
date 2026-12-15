@@ -1,4 +1,5 @@
 from decimal import Decimal
+
 import pytest
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -21,13 +22,16 @@ def test_partial_receipts_do_not_post_stock():
     assert not StockMovement.objects.filter(variant=line.variant).exists()
 
 
-@pytest.mark.parametrize("field,value", [
-    ("received_quantity", Decimal(0)),
-    ("accepted_quantity", Decimal(49)),
-    ("rejected_quantity", Decimal(-1)),
-    ("unit_cost", Decimal(-1)),
-    ("landed_unit_cost", Decimal(9)),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("received_quantity", Decimal(0)),
+        ("accepted_quantity", Decimal(49)),
+        ("rejected_quantity", Decimal(-1)),
+        ("unit_cost", Decimal(-1)),
+        ("landed_unit_cost", Decimal(9)),
+    ],
+)
 def test_receipt_line_constraints(field, value):
     _, line = make_receipt(make_purchase())
     setattr(line, field, value)
