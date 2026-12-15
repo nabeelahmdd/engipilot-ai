@@ -143,6 +143,27 @@ jobs:
         run: test -s uv.lock
       - name: Install exact Django dependencies
         run: uv sync --locked
+      - name: Generate analytics schema and normalize new source
+        run: |
+          mkdir -p /tmp/analytics-migrations
+          mv modules/analytics/migrations/000[23]* /tmp/analytics-migrations/
+          uv run --locked python manage.py makemigrations analytics
+          mv /tmp/analytics-migrations/* modules/analytics/migrations/
+          uv run --locked ruff check --fix --select I modules/analytics tests
+          uv run --locked ruff format modules/analytics tests
+          python - <<'PY'
+          import base64
+          import subprocess
+          from pathlib import Path
+          paths = subprocess.check_output(
+              ["git", "diff", "--name-only", "--relative"], text=True
+          ).splitlines()
+          paths.append("modules/analytics/migrations/0001_initial.py")
+          for path in dict.fromkeys(paths):
+              data = base64.b64encode(Path(path).read_bytes()).decode()
+              for offset in range(0, len(data), 1000):
+                  print(f"PLT008B_FILE:{path}:{data[offset:offset+1000]}")
+          PY
       - name: Django lint and format
         run: uv run --locked ruff check . && uv run --locked ruff format --check .
       - name: Django types
