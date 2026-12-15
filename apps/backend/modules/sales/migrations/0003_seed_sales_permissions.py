@@ -18,7 +18,7 @@ PERMISSIONS = [
     "sale.return",
     "sale.refund",
     "sale.cost_read",
-    "sale.payment_record"
+    "sale.payment_record",
 ]
 GRANTS = {
     "OWNER": [
@@ -37,7 +37,7 @@ GRANTS = {
         "sale.return",
         "sale.refund",
         "sale.cost_read",
-        "sale.payment_record"
+        "sale.payment_record",
     ],
     "ORG_ADMIN": [
         "customer.read",
@@ -55,7 +55,7 @@ GRANTS = {
         "sale.return",
         "sale.refund",
         "sale.cost_read",
-        "sale.payment_record"
+        "sale.payment_record",
     ],
     "ORG_MEMBER": [],
     "STORE_MANAGER": [
@@ -72,7 +72,7 @@ GRANTS = {
         "sale.discount_approve",
         "sale.return",
         "sale.refund",
-        "sale.payment_record"
+        "sale.payment_record",
     ],
     "INVENTORY_CLERK": [],
     "CASHIER": [
@@ -83,9 +83,9 @@ GRANTS = {
         "sale.read",
         "sale.create",
         "sale.complete",
-        "sale.payment_record"
+        "sale.payment_record",
     ],
-    "STORE_VIEWER": []
+    "STORE_VIEWER": [],
 }
 
 

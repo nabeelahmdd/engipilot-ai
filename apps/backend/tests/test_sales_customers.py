@@ -17,7 +17,10 @@ def test_customer_code_is_tenant_scoped():
     assert first[5].code == second[5].code
     with pytest.raises(IntegrityError), transaction.atomic():
         Customer.objects.create(
-            organization=first[0], code=first[5].code, name="Duplicate", country_code="IN",
+            organization=first[0],
+            code=first[5].code,
+            name="Duplicate",
+            country_code="IN",
         )
 
 

@@ -14,9 +14,16 @@ pytestmark = pytest.mark.django_db
 def make_refund(data, ret, payment):
     org, store, _, _, actor, _, _, session, sale, _ = data
     return SaleRefund(
-        organization=org, store=store, sale_return=ret, original_sale=sale,
-        original_payment=payment, pos_session=session, reference_number="REF-001",
-        refund_method="cash", amount=Decimal(20), currency_code="INR",
+        organization=org,
+        store=store,
+        sale_return=ret,
+        original_sale=sale,
+        original_payment=payment,
+        pos_session=session,
+        reference_number="REF-001",
+        refund_method="cash",
+        amount=Decimal(20),
+        currency_code="INR",
         processed_by=actor,
     )
 

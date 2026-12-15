@@ -19,10 +19,17 @@ def test_partial_return_and_original_allocation():
     original.save()
     ret, line = make_return(data)
     allocation = ReturnStockAllocation(
-        organization=org, store=store, sale_return=ret, return_line=line,
-        original_sale_line=data[-1], original_stock_allocation=original,
-        variant=variant, destination_location=location, quantity=Decimal(2),
-        disposition="restock", unit_cost_snapshot=Decimal(4),
+        organization=org,
+        store=store,
+        sale_return=ret,
+        return_line=line,
+        original_sale_line=data[-1],
+        original_stock_allocation=original,
+        variant=variant,
+        destination_location=location,
+        quantity=Decimal(2),
+        disposition="restock",
+        unit_cost_snapshot=Decimal(4),
     )
     allocation.full_clean()
     allocation.save()

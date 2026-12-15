@@ -15,7 +15,9 @@ def test_multiple_lot_allocations():
     org, _, _, variant, *_ = data
     for number in ("LOT-001", "LOT-002"):
         lot = make_lot(org, variant, number)
-        allocation = make_allocation(data, lot=lot, quantity=Decimal(5), cost_total=Decimal(20))
+        allocation = make_allocation(
+            data, lot=lot, quantity=Decimal(5), cost_total=Decimal(20)
+        )
         allocation.full_clean()
         allocation.save()
     assert data[-1].stock_allocations.count() == 2

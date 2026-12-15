@@ -15,19 +15,28 @@ def test_split_payment_and_cash_change():
     cash.full_clean()
     cash.save()
     upi = make_payment(
-        data, "PAY-002", payment_method="upi", amount=Decimal(40),
-        tendered_amount=None, change_amount=Decimal(0),
+        data,
+        "PAY-002",
+        payment_method="upi",
+        amount=Decimal(40),
+        tendered_amount=None,
+        change_amount=Decimal(0),
     )
     upi.full_clean()
     upi.save()
     assert data[-2].payments.count() == 2
 
 
-@pytest.mark.parametrize("field,value", [
-    ("amount", Decimal(0)), ("change_amount", Decimal(-1)),
-    ("tendered_amount", Decimal(99)), ("payment_method", "upi"),
-    ("currency_code", "USD"),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("amount", Decimal(0)),
+        ("change_amount", Decimal(-1)),
+        ("tendered_amount", Decimal(99)),
+        ("payment_method", "upi"),
+        ("currency_code", "USD"),
+    ],
+)
 def test_payment_constraints(field, value):
     payment = make_payment(make_sale())
     setattr(payment, field, value)

@@ -33,17 +33,29 @@ def test_completed_sale_invoice_state_and_unique_number():
     sale.save()
     with pytest.raises(IntegrityError), transaction.atomic():
         Sale.objects.create(
-            organization=org, store=store, pos_session=session, cashier=actor,
-            reference_number="SALE-002", currency_code="INR", status="completed",
-            invoice_number=sale.invoice_number, completed_at=timezone.now(),
+            organization=org,
+            store=store,
+            pos_session=session,
+            cashier=actor,
+            reference_number="SALE-002",
+            currency_code="INR",
+            status="completed",
+            invoice_number=sale.invoice_number,
+            completed_at=timezone.now(),
         )
 
 
-@pytest.mark.parametrize("field,value", [
-    ("quantity", Decimal(0)), ("base_quantity", Decimal(9)),
-    ("conversion_factor", Decimal(0)), ("unit_price", Decimal(-1)),
-    ("tax_rate", Decimal(101)), ("cost_total_snapshot", Decimal(-1)),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("quantity", Decimal(0)),
+        ("base_quantity", Decimal(9)),
+        ("conversion_factor", Decimal(0)),
+        ("unit_price", Decimal(-1)),
+        ("tax_rate", Decimal(101)),
+        ("cost_total_snapshot", Decimal(-1)),
+    ],
+)
 def test_sale_line_constraints(field, value):
     *_, line = make_sale()
     setattr(line, field, value)
@@ -54,7 +66,10 @@ def test_sale_line_constraints(field, value):
 def test_packaging_conversion_snapshot():
     org, _, _, variant, *_, line = make_sale()
     package = ProductPackaging.objects.create(
-        organization=org, variant=variant, name="Box", code="BOX",
+        organization=org,
+        variant=variant,
+        name="Box",
+        code="BOX",
         conversion_factor=Decimal(24),
     )
     line.packaging = package

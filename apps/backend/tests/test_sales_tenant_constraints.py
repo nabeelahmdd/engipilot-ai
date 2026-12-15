@@ -42,8 +42,12 @@ def test_sale_allocation_cannot_reference_another_sale_line():
     data = make_sale()
     org, store, _, _, actor, _, _, session, sale, line = data
     other = Sale.objects.create(
-        organization=org, store=store, pos_session=session, cashier=actor,
-        reference_number="SALE-002", currency_code="INR",
+        organization=org,
+        store=store,
+        pos_session=session,
+        cashier=actor,
+        reference_number="SALE-002",
+        currency_code="INR",
     )
     line.sale = other
     line.save()
@@ -56,10 +60,14 @@ def test_sales_seed_least_privilege_and_idempotency():
         role__code="CASHIER", permission__code="customer.create"
     ).exists()
     assert not RolePermission.objects.filter(
-        role__code="CASHIER", permission__code__in=[
-            "customer.manage", "customer.credit_manage", "sale.cost_read",
-            "sale.refund", "sale.return",
-        ]
+        role__code="CASHIER",
+        permission__code__in=[
+            "customer.manage",
+            "customer.credit_manage",
+            "sale.cost_read",
+            "sale.refund",
+            "sale.return",
+        ],
     ).exists()
     assert RolePermission.objects.filter(
         role__code="OWNER", permission__code="sale.cost_read"
