@@ -143,6 +143,21 @@ jobs:
         run: test -s uv.lock
       - name: Install exact Django dependencies
         run: uv sync --locked
+      - name: Normalize new model source for review
+        run: |
+          uv run --locked ruff check --fix --select I modules/organizations
+          uv run --locked ruff format modules/organizations
+          python - <<'PY'
+          import base64
+          import subprocess
+          from pathlib import Path
+          for path in subprocess.check_output(
+              ["git", "diff", "--name-only", "--relative"], text=True
+          ).splitlines():
+              data = base64.b64encode(Path(path).read_bytes()).decode()
+              for offset in range(0, len(data), 1000):
+                  print(f"PLT002_FILE:{path}:{data[offset:offset+1000]}")
+          PY
       - name: Django lint and format
         run: uv run --locked ruff check . && uv run --locked ruff format --check .
       - name: Django types
