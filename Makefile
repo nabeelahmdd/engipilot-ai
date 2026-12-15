@@ -1,4 +1,4 @@
-.PHONY: bootstrap api web db-up db-down lint test check images
+.PHONY: bootstrap api web db-up db-down test-db-up lint test check images
 
 bootstrap:
 	bash scripts/bootstrap.sh
@@ -20,6 +20,10 @@ lint:
 	uv run --locked ruff format --check .
 	uv run --locked mypy src
 	cd apps/web && npm run lint
+
+test-db-up:
+	docker compose --profile test up -d --wait postgres-test
+	APP_ENV=test DATABASE_URL=postgresql+asyncpg://engipilot:test_only@127.0.0.1:5435/engipilot_test uv run --locked alembic upgrade head
 
 test:
 	uv run --locked pytest -q

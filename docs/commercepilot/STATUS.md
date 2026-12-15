@@ -1,5 +1,17 @@
 # CommercePilot AI — Live status
 
+## 2026-12-15 PR #28 test isolation
+
+Backend tests now select a dedicated `engipilot_test` database and establish
+feature flags and a test-only Fernet key before FastAPI imports. Test-mode
+settings ignore the development dotenv file. Email outbox startup validation
+remains mandatory for email/password and email OTP deployments. The rate-limit
+test scopes counter updates to its own records. CI and the check script run
+Vitest in addition to frontend lint and build. CI verification is pending.
+
+For local tests, run `make test-db-up`, then `make test`. The test database
+uses port 5435 and does not share the development database volume.
+
 ## 2026-12-15 frontend work in progress
 
 On `refactor/ENG-020-frontend-foundation` at `bcc5ae5`, local uncommitted web

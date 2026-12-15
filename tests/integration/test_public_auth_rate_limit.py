@@ -2,6 +2,7 @@
 
 import asyncio
 import hashlib
+import ipaddress
 import uuid
 from collections.abc import AsyncIterator
 from datetime import timedelta
@@ -24,7 +25,11 @@ from engipilot_ai.modules.identity.tokens import utcnow
 
 
 async def verify_public_rate_limit() -> None:
-    source_ip = f"198.51.100.{uuid.uuid4().int % 254 + 1}"
+    source_ip = str(
+        ipaddress.IPv6Address(
+            int(ipaddress.IPv6Address("2001:db8::")) | (uuid.uuid4().int >> 32)
+        )
+    )
     engine = create_async_engine(
         get_settings().database_url,
         poolclass=NullPool,
@@ -46,8 +51,7 @@ async def verify_public_rate_limit() -> None:
                 app.dependency_overrides[get_db_session] = db_override
 
                 async with AsyncClient(
-                    # Isolate this run from persistent buckets left by earlier
-                    # local test runs against the development database.
+                    # Give this test its own source identifier and counters.
                     transport=ASGITransport(
                         app=app,
                         client=(source_ip, 12345),
@@ -102,7 +106,9 @@ async def verify_public_rate_limit() -> None:
                     async with factory() as session:
                         async with session.begin():
                             await session.execute(
-                                update(AuthRateBucket).values(
+                                update(AuthRateBucket)
+                                .where(AuthRateBucket.bucket_key.in_(expected_keys))
+                                .values(
                                     window_started_at=utcnow() - timedelta(seconds=120)
                                 )
                             )

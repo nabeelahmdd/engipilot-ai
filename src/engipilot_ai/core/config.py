@@ -1,5 +1,6 @@
 """Centralized environment configuration validated using Pydantic Settings."""
 
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -211,7 +212,8 @@ class Settings(BaseSettings):
     def validate_auth_runtime(self) -> None:
         self.auth.validate_runtime_support()
 
-        self.validate_email_outbox_runtime()
+        if self.auth.email_password or self.auth.email_otp:
+            self.validate_email_outbox_runtime()
 
         if self.auth.google:
             self.validate_google_runtime()
@@ -328,5 +330,8 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     """Return a cached application settings instance."""
+
+    if os.environ.get("APP_ENV") == "test":
+        return Settings(_env_file=None)
 
     return Settings()

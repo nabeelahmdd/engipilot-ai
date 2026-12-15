@@ -8,4 +8,4 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy src
 uv run --locked pytest -q
-(cd apps/web && npm ci && npm run lint && npm run build)
+(cd apps/web && npm ci && npm run lint && npm run test && npm run build)

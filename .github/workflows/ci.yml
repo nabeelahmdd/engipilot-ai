@@ -20,18 +20,19 @@ jobs:
     runs-on: ubuntu-latest
     env:
       APP_ENV: test
-      DATABASE_URL: postgresql+asyncpg://engipilot:ci_only@127.0.0.1:5432/engipilot
+      DATABASE_URL: postgresql+asyncpg://engipilot:ci_only@127.0.0.1:5432/engipilot_test
+      TEST_DATABASE_URL: postgresql+asyncpg://engipilot:ci_only@127.0.0.1:5432/engipilot_test
     services:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_DB: engipilot
+          POSTGRES_DB: engipilot_test
           POSTGRES_USER: engipilot
           POSTGRES_PASSWORD: ci_only
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U engipilot -d engipilot"
+          --health-cmd "pg_isready -U engipilot -d engipilot_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -102,6 +103,8 @@ jobs:
         run: npm ci
       - name: ESLint
         run: npm run lint
+      - name: Frontend tests
+        run: npm run test
       - name: Typecheck and build
         run: npm run build
 
