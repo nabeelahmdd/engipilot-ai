@@ -10,9 +10,8 @@ interface PageShellProps {
 export default function PageShell({ children }: PageShellProps) {
   return (
     <div className="page">
-      <div className="ambient ambient-one" aria-hidden="true" />
-
-      <div className="ambient ambient-two" aria-hidden="true" />
+      <div className="ambient ambient-one" />
+      <div className="ambient ambient-two" />
 
       <Header />
 
