@@ -1,5 +1,16 @@
 # CommercePilot AI — Live status
 
+## 2026-12-15 frontend work in progress
+
+On `refactor/ENG-020-frontend-foundation` at `bcc5ae5`, local uncommitted web
+changes add account routing, capability validation, form schemas, typed API
+services, an in-memory session, route guards, theme preference, and 10 frontend
+tests. Lint, typecheck, test, build, and diff checks pass with Node 22. No live
+browser or API integration was verified in this pass. Reload requires fresh
+sign-in because CSRF proof has no backend bootstrap route; cross-tab refresh
+coordination is not supported. Inventory backend and UI are not implemented.
+See `plan/current.md` and `apps/web/README.md` for evidence and limitations.
+
 **As of:** 2026-11-30
 **Current phase:** ENG-013 — Mobile/password authentication
 **Previous PRs:** [PR #10](https://github.com/nabeelahmdd/engipilot-ai/pull/10) and [PR #12](https://github.com/nabeelahmdd/engipilot-ai/pull/12) merged

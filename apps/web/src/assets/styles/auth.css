@@ -396,6 +396,12 @@ html[data-theme="dark"] .auth-card .field {
   color: #b5c4bc;
 }
 
+html[data-theme="dark"] .auth-card .cp-theme-toggle {
+  background: #14201c;
+  border-color: #3a4c43;
+  color: #e9f0ec;
+}
+
 html[data-theme="dark"] .auth-card .field input,
 html[data-theme="dark"] .auth-card .field textarea {
   background: #14201c;

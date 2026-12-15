@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import ThemeToggle from "@/components/navigation/ThemeToggle";
 
 interface AuthCardProps {
   title: string;
@@ -20,7 +21,7 @@ export default function AuthCard({
       <div className="card-top">
         <span className="mark">C</span>
 
-        {themeControl}
+        {themeControl ?? <ThemeToggle />}
       </div>
 
       <p className="eyebrow">COMMERCEPILOT AI · YOUR ACCOUNT</p>

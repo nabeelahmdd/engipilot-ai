@@ -48,6 +48,24 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.cp-theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 9px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: 17px;
+}
+
+.cp-theme-toggle:focus-visible {
+  outline: 3px solid var(--app-focus);
+  outline-offset: 2px;
+}
+
 a {
   color: var(--app-link);
   text-decoration: none;
