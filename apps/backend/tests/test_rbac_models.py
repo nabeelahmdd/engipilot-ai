@@ -1,0 +1,55 @@
+from importlib import import_module
+
+import pytest
+from django.apps import apps
+from django.db import IntegrityError, connection, transaction
+
+from modules.organizations.models import Permission, Role, RolePermission
+
+pytestmark = pytest.mark.django_db
+
+
+def test_default_roles_and_scope() -> None:
+    assert set(Role.objects.values_list("code", flat=True)) == {
+        "OWNER", "ORG_ADMIN", "ORG_MEMBER", "STORE_MANAGER",
+        "INVENTORY_CLERK", "CASHIER", "STORE_VIEWER",
+    }
+    assert Role.objects.filter(scope="organization").count() == 3
+    assert Role.objects.filter(scope="store").count() == 4
+    assert Permission.objects.count() == 11
+
+
+def test_cashier_and_member_have_no_staff_management_grants() -> None:
+    for code in ("CASHIER", "ORG_MEMBER", "INVENTORY_CLERK", "STORE_VIEWER"):
+        assert not RolePermission.objects.filter(
+            role__code=code, permission__code="staff.manage"
+        ).exists()
+    assert RolePermission.objects.filter(
+        role__code="STORE_MANAGER", permission__code="staff.manage"
+    ).exists()
+    assert not RolePermission.objects.filter(
+        role__code="STORE_MANAGER", permission__code="store.create"
+    ).exists()
+
+
+def test_duplicate_role_permission_rejected() -> None:
+    grant = RolePermission.objects.get(
+        role__code="OWNER", permission__code="store.create"
+    )
+    with pytest.raises(IntegrityError), transaction.atomic():
+        RolePermission.objects.create(role=grant.role, permission=grant.permission)
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Role.objects.create(code="OWNER", name="Duplicate", scope="organization")
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Permission.objects.create(code="store.create", name="Duplicate")
+
+
+def test_seed_is_idempotent() -> None:
+    migration = import_module("modules.organizations.migrations.0003_seed_roles")
+    counts = (Role.objects.count(), Permission.objects.count(), RolePermission.objects.count())
+    with connection.schema_editor(atomic=False) as editor:
+        migration.seed_roles(apps, editor)
+        migration.seed_roles(apps, editor)
+    assert counts == (
+        Role.objects.count(), Permission.objects.count(), RolePermission.objects.count()
+    )

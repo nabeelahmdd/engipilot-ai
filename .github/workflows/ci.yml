@@ -145,8 +145,8 @@ jobs:
         run: uv sync --locked
       - name: Normalize new model source for review
         run: |
-          uv run --locked ruff check --fix --select I modules/organizations
-          uv run --locked ruff format modules/organizations
+          uv run --locked ruff check --fix --select I modules/organizations tests
+          uv run --locked ruff format modules/organizations tests
           python - <<'PY'
           import base64
           import subprocess
