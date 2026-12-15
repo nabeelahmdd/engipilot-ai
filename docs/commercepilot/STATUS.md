@@ -1,5 +1,13 @@
 # CommercePilot AI — Live status
 
+## PLT-001 — Django foundation (in review)
+
+Django is introduced under `apps/backend` using `config/settings.py` and only
+`modules/core` and `modules/accounts`. Separate database services, a custom
+User and test coverage are included. FastAPI and React remain unchanged;
+Django API integration, organization memberships, RBAC, inventory, and AI
+are future approved steps. CI verification pending.
+
 ## 2026-12-15 PR #28 test isolation
 
 Backend tests now select a dedicated `engipilot_test` database and establish

@@ -42,3 +42,7 @@ artifacts/
 .cache/
 .private/
 .secrets/
+
+# Django local runtime data
+apps/backend/media/
+apps/backend/staticfiles/
