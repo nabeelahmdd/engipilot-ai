@@ -88,6 +88,12 @@ def test_default_roles_and_scope() -> None:
         "import.commit",
         "import.cancel",
         "import.export",
+        "analytics.read",
+        "analytics.advanced_read",
+        "analytics.cost_read",
+        "analytics.rules_manage",
+        "analytics.refresh",
+        "analytics.insight_manage",
     }
 
 

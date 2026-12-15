@@ -1,6 +1,10 @@
 # CommercePilot AI — Live status
 
-## PLT-008A — Generic imports (in review)
+## PLT-008B — Deterministic analytics (in review)
+
+Five reporting models and rule/insight schema. See `docs/architecture/deterministic-analytics.md`. Aggregation services deferred.
+
+## PLT-008A — Generic imports (merged, PR #36)
 
 Seven models and nine registered import targets. Review revisions and selective commit staging; services deferred. See `docs/architecture/generic-import-engine.md`.
 
