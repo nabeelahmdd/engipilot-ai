@@ -1,70 +1,86 @@
+import { useState } from "react";
 import { Link } from "react-router";
 
 import AuthCard from "@/components/auth/AuthCard";
-import PasswordInput from "@/components/auth/PasswordInput";
-import Button from "@/components/common/Button";
-import Input from "@/components/common/Input";
+import AuthMethodSelector from "@/components/auth/AuthMethodSelector";
+import OTPFlow from "@/components/auth/OTPFlow";
+import PasswordRegisterForm from "@/components/auth/PasswordRegisterForm";
+
+import Alert from "@/components/common/Alert";
+import Loader from "@/components/common/Loader";
+
+import useAuthCapabilities from "@/hooks/useAuthCapabilities";
 
 import { PATHS } from "@/routes/paths";
 
+import type { FormMethod } from "@/types/auth.types";
+
 export default function Register() {
+  const { capabilities, loading, error } = useAuthCapabilities();
+
+  const [method, setMethod] = useState<FormMethod | null>(null);
+
+  const [notice, setNotice] = useState("");
+
+  const methods: FormMethod[] = capabilities?.public_registration
+    ? capabilities.registration_methods
+    : [];
+
+  const selected =
+    method !== null && methods.includes(method) ? method : methods[0];
+
+  function handleMethodChange(value: FormMethod) {
+    setMethod(value);
+    setNotice("");
+  }
+
+  function handleRegister() {
+    setNotice("Registration will be connected in the API lesson.");
+  }
+
   return (
     <AuthCard
       title="Create your account"
-      subtitle="A few details, then we'll verify your email."
+      subtitle="Choose how you would like to register."
     >
-      <form onSubmit={(event) => event.preventDefault()}>
-        <div className="two">
-          <Input
-            name="first_name"
-            label="First name"
-            autoComplete="given-name"
-          />
+      {loading ? (
+        <Loader message="Loading registration methods..." />
+      ) : error ? (
+        <Alert>{error}</Alert>
+      ) : (
+        <>
+          {notice && <Alert variant="info">{notice}</Alert>}
 
-          <Input
-            name="last_name"
-            label="Last name"
-            autoComplete="family-name"
-          />
-        </div>
+          {methods.length === 0 ? (
+            <Alert variant="warning">
+              Public registration is currently unavailable.
+            </Alert>
+          ) : (
+            <>
+              <AuthMethodSelector
+                methods={methods}
+                selected={selected}
+                onChange={handleMethodChange}
+              />
 
-        <Input
-          name="email"
-          label="Email address"
-          type="email"
-          autoComplete="email"
-          required
-        />
+              {selected === "email_password" && (
+                <PasswordRegisterForm onSubmit={handleRegister} />
+              )}
 
-        <PasswordInput
-          name="password"
-          label="Password"
-          autoComplete="new-password"
-          required
-        />
+              {(selected === "email_otp" || selected === "mobile_otp") && (
+                <OTPFlow key={selected} method={selected} purpose="register" />
+              )}
+            </>
+          )}
 
-        <PasswordInput
-          name="confirm_password"
-          label="Confirm password"
-          autoComplete="new-password"
-          required
-        />
-
-        <p className="hint">
-          Use a long, unique password you don't use elsewhere.
-        </p>
-
-        <Button type="submit" fullWidth disabled>
-          Create account
-        </Button>
-
-        <p className="below">
-          Already registered?{" "}
-          <Link className="text-link" to={PATHS.LOGIN}>
-            Sign in
-          </Link>
-        </p>
-      </form>
+          <p className="below">
+            Already registered?{" "}
+            <Link className="text-link" to={PATHS.LOGIN}>
+              Sign in
+            </Link>
+          </p>
+        </>
+      )}
     </AuthCard>
   );
 }
