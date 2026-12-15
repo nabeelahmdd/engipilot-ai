@@ -57,3 +57,31 @@ email-once:
 
 signup-otp-worker:
 	uv run --locked python -m engipilot_ai.modules.identity.services.signup_otp_worker
+
+.PHONY: django-install django-db-up django-migrate django-api django-test-db-up django-test django-check
+
+django-install:
+	cd apps/backend && uv sync --locked
+
+django-db-up:
+	docker compose --profile django up -d --wait django-postgres
+
+django-migrate:
+	cd apps/backend && uv run --locked python manage.py migrate
+
+django-api:
+	cd apps/backend && uv run --locked python manage.py runserver 127.0.0.1:8001
+
+django-test-db-up:
+	docker compose --profile django-test up -d --wait django-postgres-test
+
+django-test:
+	cd apps/backend && DJANGO_ENV=test uv run --locked pytest -q
+
+django-check:
+	cd apps/backend && uv run --locked ruff check .
+	cd apps/backend && uv run --locked ruff format --check .
+	cd apps/backend && DJANGO_ENV=test uv run --locked mypy config modules
+	cd apps/backend && DJANGO_ENV=test uv run --locked python manage.py check
+	cd apps/backend && DJANGO_ENV=test uv run --locked python manage.py makemigrations --check --dry-run
+	$(MAKE) django-test

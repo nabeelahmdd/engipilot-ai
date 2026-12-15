@@ -108,6 +108,72 @@ jobs:
       - name: Typecheck and build
         run: npm run build
 
+  django:
+    name: Django • foundation checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/backend
+    env:
+      DJANGO_ENV: test
+      DJANGO_TEST_DATABASE_PORT: "5432"
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: inventory_platform_test
+          POSTGRES_USER: inventory_platform
+          POSTGRES_PASSWORD: test_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U inventory_platform -d inventory_platform_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.13.7"
+          enable-cache: true
+      - name: Install Python
+        run: uv python install 3.12
+      # One-time bootstrap; generated lock and migration will be committed
+      # before the final locked verification.
+      - name: Bootstrap lock and migration
+        run: |
+          uv lock --python 3.12
+          uv sync --locked
+          uv run --locked python manage.py makemigrations accounts
+          uv run --locked ruff check --fix modules/accounts/migrations
+          uv run --locked ruff format modules/accounts/migrations
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+          for name, path in [
+              ("LOCK", "uv.lock"),
+              ("MIGRATION", "modules/accounts/migrations/0001_initial.py"),
+          ]:
+              data = base64.b64encode(Path(path).read_bytes()).decode()
+              for offset in range(0, len(data), 1000):
+                  print(f"PLT001_{name}:{data[offset:offset + 1000]}")
+          PY
+      - name: Django lint and format
+        run: uv run --locked ruff check . && uv run --locked ruff format --check .
+      - name: Django types
+        run: uv run --locked mypy config modules
+      - name: Django system checks
+        run: uv run --locked python manage.py check
+      - name: Migrate and check schema
+        run: |
+          uv run --locked python manage.py migrate --noinput
+          uv run --locked python manage.py makemigrations --check --dry-run
+      - name: Django pytest
+        run: uv run --locked pytest -q
+      - name: Django image
+        run: docker build -t inventory-platform-backend:ci .
+
   images:
     name: Docker • build images (no push)
     runs-on: ubuntu-latest

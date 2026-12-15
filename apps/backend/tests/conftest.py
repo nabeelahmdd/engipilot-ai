@@ -1,6 +1,9 @@
-"""Select test mode before Django settings are loaded."""
+"""Reject any pytest invocation outside explicit test mode."""
 
 import os
 
-os.environ["DJANGO_ENV"] = "test"
-os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
+import pytest
+from django.conf import settings
+
+if os.environ.get("DJANGO_ENV") != "test" or settings.ENVIRONMENT != "test":
+    raise pytest.UsageError("Run with DJANGO_ENV=test (or make django-test).")
