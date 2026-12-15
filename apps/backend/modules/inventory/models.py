@@ -10,7 +10,6 @@ from django.db.models.functions import Trim
 from django.utils import timezone
 
 from modules.catalog.choices import TrackingMode, UnitDimension
-from modules.catalog.models import ProductVariant
 from modules.core.models import ArchivableModel, AuditedModel, BaseModel
 from modules.inventory.choices import (
     AdjustmentReason, AdjustmentStatus, CountStatus, LocationType, LotStatus,
@@ -18,26 +17,7 @@ from modules.inventory.choices import (
 )
 
 
-def validate_quantity(variant: ProductVariant, *quantities: Decimal | None) -> None:
-    quantum = Decimal(1).scaleb(-variant.quantity_precision)
-    for quantity in quantities:
-        if quantity is not None and quantity.is_finite() and quantity % quantum:
-            raise ValidationError("Quantity exceeds SKU precision.")
-
-
-def validate_tracking(
-    variant: ProductVariant, lot_id: int | None, serial_id: int | None,
-    *, aggregate: bool = False,
-) -> None:
-    mode = variant.tracking_mode
-    if mode == TrackingMode.NONE:
-        raise ValidationError({"variant": "Non-stock SKU cannot have inventory."})
-    if (mode == TrackingMode.LOT) != (lot_id is not None):
-        raise ValidationError({"lot": "Lot must match the SKU tracking mode."})
-    if aggregate:
-        return
-    if (mode == TrackingMode.SERIAL) != (serial_id is not None):
-        raise ValidationError({"serial_item": "Serial must match the SKU tracking mode."})
+from modules.inventory.validators import validate_quantity, validate_tracking
 
 
 class StockLocation(ArchivableModel):
