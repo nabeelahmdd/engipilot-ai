@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from importlib import import_module
 
@@ -9,8 +9,11 @@ from django.db import IntegrityError, connection, transaction
 
 from modules.accounts.models import User
 from modules.analytics.models import (
-    AnalyticsRuleConfig, DailySkuMetric, DailyStoreMetric,
-    DailySupplierMetric, InsightSnapshot,
+    AnalyticsRuleConfig,
+    DailySkuMetric,
+    DailyStoreMetric,
+    DailySupplierMetric,
+    InsightSnapshot,
 )
 from modules.organizations.models import RolePermission
 from tests.inventory_fixtures import make_inventory
@@ -21,12 +24,16 @@ pytestmark = pytest.mark.django_db
 
 
 def daily_fields():
-    start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    start = datetime(2026, 12, 1, tzinfo=UTC)
     end = start + timedelta(days=1)
     return dict(
-        business_date=date(2026, 12, 1), timezone_name="UTC",
-        period_start=start, period_end=end,
-        source_cutoff=end, computed_at=end, currency_code="INR",
+        business_date=date(2026, 12, 1),
+        timezone_name="UTC",
+        period_start=start,
+        period_end=end,
+        source_cutoff=end,
+        computed_at=end,
+        currency_code="INR",
     )
 
 
@@ -34,9 +41,13 @@ def test_store_metrics_allow_returns_from_prior_sales():
     org = make_org()
     store = make_store(org)
     metric = DailyStoreMetric.objects.create(
-        organization=org, store=store, **daily_fields(),
-        gross_sales=Decimal(100), discount_total=Decimal(10),
-        return_net_revenue=Decimal(150), cost_of_goods_sold=Decimal(40),
+        organization=org,
+        store=store,
+        **daily_fields(),
+        gross_sales=Decimal(100),
+        discount_total=Decimal(10),
+        return_net_revenue=Decimal(150),
+        cost_of_goods_sold=Decimal(40),
         recovered_cost=Decimal(80),
     )
     metric.full_clean()
@@ -46,16 +57,21 @@ def test_store_metrics_allow_returns_from_prior_sales():
         DailyStoreMetric.objects.create(organization=org, store=store, **daily_fields())
 
 
-@pytest.mark.parametrize("field,value", [
-    ("gross_sales", Decimal(-1)),
-    ("discount_total", Decimal(101)),
-    ("currency_code", "inr"),
-    ("calculation_version", 0),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("gross_sales", Decimal(-1)),
+        ("discount_total", Decimal(101)),
+        ("currency_code", "inr"),
+        ("calculation_version", 0),
+    ],
+)
 def test_store_metric_constraints(field, value):
     org = make_org()
     metric = DailyStoreMetric.objects.create(
-        organization=org, store=make_store(org), **daily_fields(),
+        organization=org,
+        store=make_store(org),
+        **daily_fields(),
         gross_sales=Decimal(100),
     )
     setattr(metric, field, value)
@@ -66,7 +82,10 @@ def test_store_metric_constraints(field, value):
 def test_unknown_inventory_is_not_zero_stock():
     org, store, _, variant = make_inventory()
     metric = DailySkuMetric.objects.create(
-        organization=org, store=store, variant=variant, base_unit=variant.base_unit,
+        organization=org,
+        store=store,
+        variant=variant,
+        base_unit=variant.base_unit,
         **daily_fields(),
     )
     metric.full_clean()
@@ -88,10 +107,18 @@ def test_unknown_inventory_is_not_zero_stock():
 def test_sku_inventory_bounds():
     org, store, _, variant = make_inventory()
     metric = DailySkuMetric.objects.create(
-        organization=org, store=store, variant=variant, base_unit=variant.base_unit,
-        **daily_fields(), inventory_snapshot_available=True,
-        closing_on_hand=10, closing_reserved=2, closing_sellable=8,
-        closing_inventory_value=50, expired_quantity=1, expiring_quantity=1,
+        organization=org,
+        store=store,
+        variant=variant,
+        base_unit=variant.base_unit,
+        **daily_fields(),
+        inventory_snapshot_available=True,
+        closing_on_hand=10,
+        closing_reserved=2,
+        closing_sellable=8,
+        closing_inventory_value=50,
+        expired_quantity=1,
+        expiring_quantity=1,
     )
     metric.closing_sellable = 9
     with pytest.raises(IntegrityError), transaction.atomic():
@@ -105,9 +132,15 @@ def test_sku_inventory_bounds():
 def test_supplier_due_cohort_and_line_counts():
     org, store, _, _, _, supplier, _, _ = make_purchase()
     metric = DailySupplierMetric.objects.create(
-        organization=org, store=store, supplier=supplier, **daily_fields(),
-        due_order_count=3, on_time_order_count=2, late_order_count=1,
-        received_line_count=5, rejected_line_count=1,
+        organization=org,
+        store=store,
+        supplier=supplier,
+        **daily_fields(),
+        due_order_count=3,
+        on_time_order_count=2,
+        late_order_count=1,
+        received_line_count=5,
+        rejected_line_count=1,
     )
     metric.full_clean()
     metric.on_time_order_count = 3
@@ -134,10 +167,17 @@ def test_insight_subject_resolution_and_json_shape():
     org, store, _, variant = make_inventory()
     rule = AnalyticsRuleConfig.objects.create(organization=org)
     insight = InsightSnapshot.objects.create(
-        organization=org, store=store, variant=variant, rule_config=rule,
-        kind="replenishment", as_of_date=date(2026, 12, 1),
-        computed_at=daily_fields()["computed_at"], dedupe_key="a" * 64,
-        title="Reorder", suggested_quantity=10, evidence={"available": "0"},
+        organization=org,
+        store=store,
+        variant=variant,
+        rule_config=rule,
+        kind="replenishment",
+        as_of_date=date(2026, 12, 1),
+        computed_at=daily_fields()["computed_at"],
+        dedupe_key="a" * 64,
+        title="Reorder",
+        suggested_quantity=10,
+        evidence={"available": "0"},
     )
     insight.full_clean()
     insight.evidence = []
@@ -158,9 +198,14 @@ def test_rule_store_scope():
     other = make_store(org, "OTHER")
     rule = AnalyticsRuleConfig.objects.create(organization=org, store=other)
     insight = InsightSnapshot(
-        organization=org, store=store, variant=variant, rule_config=rule,
-        kind="stockout", as_of_date=date(2026, 12, 1),
-        computed_at=daily_fields()["computed_at"], dedupe_key="a" * 64,
+        organization=org,
+        store=store,
+        variant=variant,
+        rule_config=rule,
+        kind="stockout",
+        as_of_date=date(2026, 12, 1),
+        computed_at=daily_fields()["computed_at"],
+        dedupe_key="a" * 64,
         title="Stockout",
     )
     with pytest.raises(ValidationError, match="Rule must belong"):
@@ -176,8 +221,11 @@ def test_metric_cross_tenant_store_and_variant():
         )
     with pytest.raises(IntegrityError), transaction.atomic():
         DailySkuMetric.objects.create(
-            organization=org, store=store, variant=other_variant,
-            base_unit=variant.base_unit, **daily_fields(),
+            organization=org,
+            store=store,
+            variant=other_variant,
+            base_unit=variant.base_unit,
+            **daily_fields(),
         )
     assert other.pk != org.pk
 

@@ -8,7 +8,7 @@ PERMISSIONS = [
     "analytics.cost_read",
     "analytics.rules_manage",
     "analytics.refresh",
-    "analytics.insight_manage"
+    "analytics.insight_manage",
 ]
 GRANTS = {
     "OWNER": [
@@ -17,7 +17,7 @@ GRANTS = {
         "analytics.cost_read",
         "analytics.rules_manage",
         "analytics.refresh",
-        "analytics.insight_manage"
+        "analytics.insight_manage",
     ],
     "ORG_ADMIN": [
         "analytics.read",
@@ -25,19 +25,17 @@ GRANTS = {
         "analytics.cost_read",
         "analytics.rules_manage",
         "analytics.refresh",
-        "analytics.insight_manage"
+        "analytics.insight_manage",
     ],
     "ORG_MEMBER": [],
     "STORE_MANAGER": [
         "analytics.read",
         "analytics.advanced_read",
-        "analytics.insight_manage"
+        "analytics.insight_manage",
     ],
     "INVENTORY_CLERK": [],
     "CASHIER": [],
-    "STORE_VIEWER": [
-        "analytics.read"
-    ]
+    "STORE_VIEWER": ["analytics.read"],
 }
 
 
