@@ -105,7 +105,7 @@ class PlanPrice(AuditedModel):
 
 class Feature(BaseModel):
     name = models.CharField(max_length=120)
-    code = models.CharField(max_length=100, validators=[RegexValidator(r"^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$")], unique=True)
+    code = models.CharField(max_length=100, validators=[RegexValidator(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")], unique=True)
     description = models.TextField(blank=True, default="")
     feature_type = models.CharField(max_length=16, choices=FeatureType.choices)
     unit = models.CharField(max_length=32, blank=True, default="")
@@ -113,7 +113,7 @@ class Feature(BaseModel):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(code__regex=r"^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"),
+                condition=models.Q(code__regex=r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$"),
                 name="bill_feature_code_valid",
             ),
             models.CheckConstraint(
