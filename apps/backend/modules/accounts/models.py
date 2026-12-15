@@ -116,7 +116,10 @@ class IdentityChallenge(models.Model):
     email = models.EmailField(max_length=254)
     token_digest = models.CharField(max_length=64, unique=True)
     user = models.ForeignKey(
-        User, null=True, blank=True, on_delete=models.CASCADE,
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
         related_name="identity_challenges",
     )
     auth_version = models.PositiveBigIntegerField(null=True, blank=True)
@@ -133,11 +136,13 @@ class IdentityChallenge(models.Model):
                 condition=(
                     models.Q(
                         purpose=IdentityPurpose.REGISTER,
-                        user__isnull=True, auth_version__isnull=True,
+                        user__isnull=True,
+                        auth_version__isnull=True,
                     )
                     | models.Q(
                         purpose=IdentityPurpose.RESET,
-                        user__isnull=False, auth_version__gte=1,
+                        user__isnull=False,
+                        auth_version__gte=1,
                         auth_version__isnull=False,
                     )
                 ),

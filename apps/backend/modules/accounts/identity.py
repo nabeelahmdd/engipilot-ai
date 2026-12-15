@@ -54,9 +54,7 @@ def issue_challenge(email: str, purpose: IdentityPurpose) -> str | None:
 
 
 @transaction.atomic
-def complete_challenge(
-    *, token: str, password: str, purpose: IdentityPurpose
-) -> User:
+def complete_challenge(*, token: str, password: str, purpose: IdentityPurpose) -> User:
     if len(token) != 43 or not token.isascii() or not 1 <= len(password) <= 1024:
         raise InvalidChallenge("Invalid proof.")
     challenge = (
@@ -76,7 +74,9 @@ def complete_challenge(
             challenge.email, password, email_verified_at=now
         )
     elif purpose == IdentityPurpose.RESET:
-        user = (
+        if challenge.user_id is None or challenge.auth_version is None:
+            raise InvalidChallenge("Invalid proof.")
+        reset_user = (
             User.objects.select_for_update()
             .filter(
                 pk=challenge.user_id,
@@ -89,8 +89,9 @@ def complete_challenge(
             )
             .first()
         )
-        if user is None:
+        if reset_user is None:
             raise InvalidChallenge("Invalid proof.")
+        user = reset_user
         validate_password(password, user=user)
         user.set_password(password)
         user.auth_version += 1
