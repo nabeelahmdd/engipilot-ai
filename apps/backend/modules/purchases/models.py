@@ -190,7 +190,9 @@ class PurchaseOrder(AuditedModel):
             models.Index(
                 fields=["organization", "store", "expected_delivery_date"],
                 name="pur_order_open_delivery_idx",
-                condition=models.Q(status__in=["approved", "ordered", "partially_received"]),
+                condition=models.Q(
+                    status__in=["approved", "ordered", "partially_received"]
+                ),
             ),
         ]
         constraints = [
