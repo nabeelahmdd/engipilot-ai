@@ -158,3 +158,18 @@ INVENTORY_WEB_LOGIN_ENABLED = (
 SESSION_COOKIE_NAME = "inventory_sessionid"
 CSRF_COOKIE_NAME = "inventory_csrftoken"
 SESSION_COOKIE_AGE = 60 * 60 * 12
+
+
+# Keep disabled until delivery, abuse prevention and ingress are operational.
+INVENTORY_EMAIL_IDENTITY_ENABLED = (
+    os.environ.get("INVENTORY_EMAIL_IDENTITY_ENABLED", "false").lower() == "true"
+)
+if ENVIRONMENT == "production" and INVENTORY_EMAIL_IDENTITY_ENABLED:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = required("DJANGO_EMAIL_HOST")
+    EMAIL_HOST_USER = required("DJANGO_EMAIL_USER")
+    EMAIL_HOST_PASSWORD = required("DJANGO_EMAIL_PASSWORD")
+    DEFAULT_FROM_EMAIL = required("DJANGO_DEFAULT_FROM_EMAIL")
+    EMAIL_PORT = 587
+    EMAIL_USE_TLS = True
+    EMAIL_TIMEOUT = 10

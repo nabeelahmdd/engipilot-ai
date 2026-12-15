@@ -1,6 +1,10 @@
 # CommercePilot AI — Live status
 
-## PLT-009B1 — Verified web session and onboarding (in review)
+## PLT-009B2 — Email identity (in review)
+
+Single-use email registration and recovery proof, disabled by default. See `docs/architecture/email-identity.md`.
+
+## PLT-009B1 — Verified web session and onboarding (merged, PR #39)
 
 Limited session endpoints, shared attempt counters and atomic owner onboarding. Public signup and mobile auth deferred. See `docs/architecture/web-session-onboarding.md`.
 

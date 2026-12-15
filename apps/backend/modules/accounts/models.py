@@ -102,3 +102,65 @@ class LoginAttemptBucket(models.Model):
         indexes = [
             models.Index(fields=["window_start"], name="accounts_attempt_window_idx"),
         ]
+
+
+class IdentityPurpose(models.TextChoices):
+    REGISTER = "register", "Registration"
+    RESET = "reset", "Password reset"
+
+
+class IdentityChallenge(models.Model):
+    """Expiring one-use email proof; plaintext tokens are never persisted."""
+
+    purpose = models.CharField(max_length=12, choices=IdentityPurpose.choices)
+    email = models.EmailField(max_length=254)
+    token_digest = models.CharField(max_length=64, unique=True)
+    user = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.CASCADE,
+        related_name="identity_challenges",
+    )
+    auth_version = models.PositiveBigIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    consumed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["expires_at"], name="accounts_identity_expiry_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        purpose=IdentityPurpose.REGISTER,
+                        user__isnull=True, auth_version__isnull=True,
+                    )
+                    | models.Q(
+                        purpose=IdentityPurpose.RESET,
+                        user__isnull=False, auth_version__gte=1,
+                        auth_version__isnull=False,
+                    )
+                ),
+                name="accounts_identity_purpose_shape",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(token_digest__regex=r"^[0-9a-f]{64}$"),
+                name="accounts_identity_digest",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(email=Lower("email"), email__gt=""),
+                name="accounts_identity_email",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(expires_at__gt=models.F("created_at")),
+                name="accounts_identity_expiry",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(consumed_at__isnull=True)
+                | models.Q(
+                    consumed_at__gte=models.F("created_at"),
+                    consumed_at__lt=models.F("expires_at"),
+                ),
+                name="accounts_identity_consumption",
+            ),
+        ]
