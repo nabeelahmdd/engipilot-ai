@@ -70,12 +70,12 @@ class UserManager(BaseUserManager["User"]):
         user.save(using=self._db)
         return user
 
-    def get_by_natural_key(self, username: str) -> "User":
+    def get_by_natural_key(self, username: str | None) -> "User":
         if not username or not username.strip():
             raise self.model.DoesNotExist
         return self.get(email=username.strip().lower())
 
-    async def aget_by_natural_key(self, username: str) -> "User":
+    async def aget_by_natural_key(self, username: str | None) -> "User":
         if not username or not username.strip():
             raise self.model.DoesNotExist
         return await self.aget(email=username.strip().lower())
