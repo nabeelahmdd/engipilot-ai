@@ -57,11 +57,12 @@ def test_login_csrf_session_and_logout():
     actor = make_user()
     client = Client(enforce_csrf_checks=True)
     assert client.get("/api/v1/auth/me/").status_code == 401
-    assert client.post(
+    denied = client.post(
         "/api/v1/auth/login/",
         {"email": actor.email, "password": PASSWORD},
         content_type="application/json",
-    ).status_code == 403
+    )
+    assert denied.status_code == 403
     assert login(client, " OWNER@EXAMPLE.COM ").status_code == 200
     assert client.get("/api/v1/auth/me/").json()["uuid"] == str(actor.uuid)
     assert client.cookies["inventory_sessionid"]["httponly"]
@@ -100,7 +101,9 @@ def test_login_attempt_limit_is_shared():
 def test_counter_reset_and_cleanup():
     assert consume_attempt("test", "value", limit=1, seconds=60)
     assert not consume_attempt("test", "value", limit=1, seconds=60)
-    LoginAttemptBucket.objects.update(window_start=timezone.now() - timedelta(minutes=2))
+    LoginAttemptBucket.objects.update(
+        window_start=timezone.now() - timedelta(minutes=2)
+    )
     assert consume_attempt("test", "value", limit=1, seconds=60)
     LoginAttemptBucket.objects.update(window_start=timezone.now() - timedelta(days=3))
     assert purge_expired_attempts() == 1
@@ -112,13 +115,15 @@ def test_onboarding_creates_owner_and_no_subscription():
     client = Client(enforce_csrf_checks=True)
     assert login(client).status_code == 200
     url = "/api/v1/organizations/"
-    assert client.post(url, organization_data(), content_type="application/json").status_code == 403
+    denied = client.post(url, organization_data(), content_type="application/json")
+    assert denied.status_code == 403
     response = client.post(
         url, organization_data(), content_type="application/json", **csrf_header(client)
     )
     assert response.status_code == 201
     organization = Organization.objects.get(uuid=response.json()["uuid"])
-    assert OrganizationMembership.objects.get(organization=organization, user=actor).role.code == "OWNER"
+    membership = OrganizationMembership.objects.get(organization=organization, user=actor)
+    assert membership.role.code == "OWNER"
     assert not organization.subscriptions.exists()
     assert client.get(url).json()["results"][0]["uuid"] == str(organization.uuid)
 
@@ -134,7 +139,8 @@ def test_organization_list_is_scoped_and_rejects_role_injection():
     url = "/api/v1/organizations/"
     assert [item["slug"] for item in client.get(url).json()["results"]] == ["visible"]
     data = organization_data() | {"role": "OWNER", "organization_id": "1"}
-    assert client.post(
+    denied = client.post(
         url, data, content_type="application/json", **csrf_header(client)
-    ).status_code == 400
+    )
+    assert denied.status_code == 400
     assert not Organization.objects.filter(slug="my-store").exists()
