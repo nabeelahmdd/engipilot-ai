@@ -5,7 +5,9 @@ from django.utils import timezone
 
 from modules.accounts.models import User
 from modules.organizations.models import (
-    OrganizationMembership, Role, StoreMembership,
+    OrganizationMembership,
+    Role,
+    StoreMembership,
 )
 from tests.organization_fixtures import make_member, make_org, make_store
 

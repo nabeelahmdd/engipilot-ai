@@ -11,8 +11,13 @@ pytestmark = pytest.mark.django_db
 
 def test_default_roles_and_scope() -> None:
     assert set(Role.objects.values_list("code", flat=True)) == {
-        "OWNER", "ORG_ADMIN", "ORG_MEMBER", "STORE_MANAGER",
-        "INVENTORY_CLERK", "CASHIER", "STORE_VIEWER",
+        "OWNER",
+        "ORG_ADMIN",
+        "ORG_MEMBER",
+        "STORE_MANAGER",
+        "INVENTORY_CLERK",
+        "CASHIER",
+        "STORE_VIEWER",
     }
     assert Role.objects.filter(scope="organization").count() == 3
     assert Role.objects.filter(scope="store").count() == 4
@@ -46,10 +51,16 @@ def test_duplicate_role_permission_rejected() -> None:
 
 def test_seed_is_idempotent() -> None:
     migration = import_module("modules.organizations.migrations.0003_seed_roles")
-    counts = (Role.objects.count(), Permission.objects.count(), RolePermission.objects.count())
+    counts = (
+        Role.objects.count(),
+        Permission.objects.count(),
+        RolePermission.objects.count(),
+    )
     with connection.schema_editor(atomic=False) as editor:
         migration.seed_roles(apps, editor)
         migration.seed_roles(apps, editor)
     assert counts == (
-        Role.objects.count(), Permission.objects.count(), RolePermission.objects.count()
+        Role.objects.count(),
+        Permission.objects.count(),
+        RolePermission.objects.count(),
     )
