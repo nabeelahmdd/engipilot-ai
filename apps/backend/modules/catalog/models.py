@@ -219,6 +219,64 @@ class Product(ArchivableModel):
                 ).exists()
             ):
                 raise ValidationError({"status": "An active default SKU is required."})
+            self.validate_activation_attributes()
+
+    def validate_activation_attributes(self) -> None:
+        """Check catalog completeness; write services must repeat under a lock."""
+        configured = CategoryAttribute.objects.filter(category_id=self.category_id)
+        required_product = set(
+            configured.filter(is_required=True, is_variant_axis=False).values_list(
+                "attribute_id", flat=True
+            )
+        )
+        product_attributes = set(
+            ProductAttributeValue.objects.filter(product_id=self.pk).values_list(
+                "attribute_id", flat=True
+            )
+        )
+        if required_product - product_attributes:
+            raise ValidationError(
+                {"status": "Required product attributes are missing."}
+            )
+        axes = set(
+            configured.filter(is_variant_axis=True).values_list(
+                "attribute_id", flat=True
+            )
+        )
+        required_axes = set(
+            configured.filter(is_required=True, is_variant_axis=True).values_list(
+                "attribute_id", flat=True
+            )
+        )
+        seen: set[tuple[tuple[Any, ...], ...]] = set()
+        variants = ProductVariant.objects.filter(product_id=self.pk, is_active=True)
+        for variant in variants:
+            rows = list(
+                VariantAttributeValue.objects.filter(
+                    variant_id=variant.pk, attribute_id__in=axes
+                )
+                .order_by("attribute_id")
+                .values_list(
+                    "attribute_id",
+                    "text_value",
+                    "integer_value",
+                    "decimal_value",
+                    "boolean_value",
+                    "date_value",
+                    "option_id",
+                )
+            )
+            if required_axes - {row[0] for row in rows}:
+                raise ValidationError(
+                    {"status": "Required variant attributes are missing."}
+                )
+            if axes:
+                signature = tuple(rows)
+                if signature in seen:
+                    raise ValidationError(
+                        {"status": "Duplicate variant attribute combination."}
+                    )
+                seen.add(signature)
 
     def __str__(self) -> str:
         return self.name
@@ -394,7 +452,7 @@ class ProductIdentifier(AuditedModel):
     )
     identifier_type = models.CharField(max_length=24, choices=IdentifierType.choices)
     value = models.CharField(max_length=255)
-    normalized_value = models.CharField(max_length=255)
+    normalized_value = models.CharField(max_length=255, blank=True, editable=False)
     namespace = models.CharField(max_length=100, blank=True, default="")
     is_primary = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)

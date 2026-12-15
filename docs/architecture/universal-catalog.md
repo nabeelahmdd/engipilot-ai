@@ -10,10 +10,10 @@ protect business records; additional PostgreSQL composite foreign keys
 enforce organization equality and same-parent packaging, image and choice
 relationships even when ordinary ORM validation is bypassed.
 
-Product activation clean requires one active default SKU. Partial uniqueness
-allows at most one default. Future transactional activation validates required
-category attributes, distinct variant combinations, archive states and
-concurrent SKU limits. Do not claim activation enforcement on raw ORM saves.
+Product activation clean requires one active default SKU, required category
+attributes and distinct configured variant-axis combinations. Partial uniqueness
+allows at most one default. Future transactional activation must repeat these
+checks under a lock and validate archive states and concurrent SKU limits. Do not claim activation enforcement on raw ORM saves.
 Services are non-stock; physical SKU tracking is quantity, lot or serial.
 Serial quantity precision is zero; clean requires count units. Units are
 tenant-defined and allow 0–6 decimal places. Packaging factors are decimal,
@@ -33,8 +33,8 @@ private object storage; uploads and authorization are deferred.
 Attribute values are typed with exactly one non-null value, including False
 and zero. Model clean checks type, configured category and product/variant
 scope; option foreign keys enforce matching attribute. Definitions can
-carry optional numeric units. Mandatory completeness and definition changes
-are future transactional service rules. Product images can target a product
+carry optional numeric units. Activation checks required attribute presence and variant-axis uniqueness;
+concurrent definition changes remain future transactional service rules. Product images can target a product
 or its variant and have one primary per target.
 
 Only owners and org admins receive organization-wide catalog/pricing writes.

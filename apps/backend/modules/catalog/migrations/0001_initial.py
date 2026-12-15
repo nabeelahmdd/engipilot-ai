@@ -720,7 +720,10 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("value", models.CharField(max_length=255)),
-                ("normalized_value", models.CharField(max_length=255)),
+                (
+                    "normalized_value",
+                    models.CharField(blank=True, editable=False, max_length=255),
+                ),
                 ("namespace", models.CharField(blank=True, default="", max_length=100)),
                 ("is_primary", models.BooleanField(default=False)),
                 ("is_active", models.BooleanField(default=True)),

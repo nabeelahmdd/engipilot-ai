@@ -11,7 +11,7 @@ from modules.catalog.models import (
     ProductAttributeValue,
     VariantAttributeValue,
 )
-from tests.catalog_fixtures import make_catalog
+from tests.catalog_fixtures import make_catalog, make_variant
 
 pytestmark = pytest.mark.django_db
 
@@ -99,3 +99,53 @@ def test_attribute_must_be_configured() -> None:
     )
     with pytest.raises(ValidationError, match="not configured"):
         value.full_clean()
+
+
+def test_activation_requires_configured_attributes() -> None:
+    org, category, _, product, variant = make_catalog()
+    material = AttributeDefinition.objects.create(
+        organization=org, code="MATERIAL", name="Material", data_type="text"
+    )
+    color = AttributeDefinition.objects.create(
+        organization=org, code="COLOR", name="Color", data_type="text"
+    )
+    CategoryAttribute.objects.create(
+        organization=org, category=category, attribute=material, is_required=True
+    )
+    CategoryAttribute.objects.create(
+        organization=org,
+        category=category,
+        attribute=color,
+        is_required=True,
+        is_variant_axis=True,
+    )
+    product.status = "active"
+    with pytest.raises(ValidationError, match="Required product"):
+        product.full_clean()
+    ProductAttributeValue.objects.create(
+        organization=org, product=product, attribute=material, text_value="Steel"
+    )
+    with pytest.raises(ValidationError, match="Required variant"):
+        product.full_clean()
+    VariantAttributeValue.objects.create(
+        organization=org, variant=variant, attribute=color, text_value="Black"
+    )
+    product.full_clean()
+
+
+def test_activation_rejects_duplicate_variant_axes() -> None:
+    org, category, unit, product, variant = make_catalog()
+    second = make_variant(org, product, unit, "SECOND")
+    color = AttributeDefinition.objects.create(
+        organization=org, code="COLOR", name="Color", data_type="text"
+    )
+    CategoryAttribute.objects.create(
+        organization=org, category=category, attribute=color, is_variant_axis=True
+    )
+    for item in (variant, second):
+        VariantAttributeValue.objects.create(
+            organization=org, variant=item, attribute=color, text_value="Black"
+        )
+    product.status = "active"
+    with pytest.raises(ValidationError, match="Duplicate variant"):
+        product.full_clean()

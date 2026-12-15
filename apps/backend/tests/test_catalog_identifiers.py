@@ -87,3 +87,13 @@ def test_barcode_reusable_across_tenants() -> None:
             identifier_type="internal",
             value="SAME-001",
         )
+
+
+def test_new_identifier_full_clean_derives_normalized_value() -> None:
+    org, _, _, _, variant = make_catalog()
+    identifier = ProductIdentifier(
+        organization=org, variant=variant, identifier_type="upc", value="036000291452"
+    )
+    identifier.full_clean()
+    assert identifier.normalized_value == "00036000291452"
+    identifier.save()
