@@ -20,7 +20,7 @@ pytestmark = pytest.mark.django_db
 def test_no_commercial_prices_seeded() -> None:
     assert Plan.objects.count() == 0
     assert PlanPrice.objects.count() == 0
-    assert Feature.objects.count() == 13
+    assert Feature.objects.count() == 14
 
 
 def test_plan_version_and_currency_price_uniqueness() -> None:
