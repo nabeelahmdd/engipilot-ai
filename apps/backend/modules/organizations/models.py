@@ -270,9 +270,7 @@ class StoreMembership(AuditedModel):
             ).exists()
         ):
             raise ValidationError(
-                {
-                    "organization_membership": "Membership tenant mismatch."
-                }
+                {"organization_membership": "Membership tenant mismatch."}
             )
 
 
