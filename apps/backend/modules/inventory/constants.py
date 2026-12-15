@@ -1,0 +1,11 @@
+"""Inventory permission codes."""
+
+INVENTORY_READ = "inventory.read"
+INVENTORY_RECEIVE = "inventory.receive"
+INVENTORY_ADJUST = "inventory.adjust"
+INVENTORY_TRANSFER = "inventory.transfer"
+INVENTORY_COUNT = "inventory.count"
+INVENTORY_COUNT_APPROVE = "inventory.count_approve"
+INVENTORY_LOCATION_MANAGE = "inventory.location_manage"
+INVENTORY_COST_READ = "inventory.cost_read"
+INVENTORY_REORDER_MANAGE = "inventory.reorder_manage"
