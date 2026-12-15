@@ -34,12 +34,10 @@ def test_production_rejects_missing_secret() -> None:
 
 
 def test_configured_base_database_is_isolated() -> None:
+    script = "from config.settings import DATABASES\n"
+    script += "print(DATABASES['default']['NAME'])"
     result = subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            "from config.settings import DATABASES; print(DATABASES['default']['NAME'])",
-        ],
+        [sys.executable, "-c", script],
         env={**os.environ, "DJANGO_ENV": "test"},
         capture_output=True,
         text=True,
