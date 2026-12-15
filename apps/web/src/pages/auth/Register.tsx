@@ -14,13 +14,16 @@ import useAuthCapabilities from "@/hooks/useAuthCapabilities";
 import { PATHS } from "@/routes/paths";
 
 import type { FormMethod } from "@/types/auth.types";
+import { authService } from "@/services/auth.service";
+import { normalizeApiError } from "@/services/apiClient";
 
 export default function Register() {
-  const { capabilities, loading, error } = useAuthCapabilities();
+  const { capabilities, loading, error, retry } = useAuthCapabilities();
 
   const [method, setMethod] = useState<FormMethod | null>(null);
 
   const [notice, setNotice] = useState("");
+  const [registerError, setRegisterError] = useState("");
 
   const methods: FormMethod[] = capabilities?.public_registration
     ? capabilities.registration_methods
@@ -32,10 +35,20 @@ export default function Register() {
   function handleMethodChange(value: FormMethod) {
     setMethod(value);
     setNotice("");
+    setRegisterError("");
   }
 
-  function handleRegister() {
-    setNotice("Registration will be connected in the API lesson.");
+  async function handleRegister(values: {
+    email: string; password: string; confirm_password: string;
+    first_name: string; last_name: string;
+  }) {
+    setNotice(""); setRegisterError("");
+    try {
+      await authService.register(values);
+      setNotice("Registration received. Check your email for a verification link if one is sent.");
+    } catch (issue) {
+      setRegisterError(normalizeApiError(issue).message);
+    }
   }
 
   return (
@@ -46,10 +59,16 @@ export default function Register() {
       {loading ? (
         <Loader message="Loading registration methods..." />
       ) : error ? (
-        <Alert>{error}</Alert>
+        <>
+          <Alert>{error}</Alert>
+          <button type="button" className="btn btn-outline-primary w-100" onClick={retry}>
+            Retry
+          </button>
+        </>
       ) : (
         <>
           {notice && <Alert variant="info">{notice}</Alert>}
+          {registerError && <Alert>{registerError}</Alert>}
 
           {methods.length === 0 ? (
             <Alert variant="warning">
