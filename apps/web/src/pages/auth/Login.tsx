@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import AuthCard from "@/components/auth/AuthCard";
 import AuthMethodSelector from "@/components/auth/AuthMethodSelector";
@@ -15,13 +15,22 @@ import useAuthCapabilities from "@/hooks/useAuthCapabilities";
 import { PATHS } from "@/routes/paths";
 
 import type { FormMethod } from "@/types/auth.types";
+import { authService } from "@/services/auth.service";
+import { normalizeApiError } from "@/services/apiClient";
+import useSession from "@/hooks/useSession";
 
 export default function Login() {
-  const { capabilities, loading, error } = useAuthCapabilities();
+  const { capabilities, loading, error, retry } = useAuthCapabilities();
 
   const [method, setMethod] = useState<FormMethod | null>(null);
 
   const [notice, setNotice] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const routeState = location.state as { logoutFailed?: boolean; passwordChanged?: boolean } | null;
+  const { acceptLogin } = useSession();
 
   const methods =
     capabilities?.login_methods.filter(
@@ -43,12 +52,30 @@ export default function Login() {
     setNotice("");
   }
 
-  function handleLogin() {
-    setNotice("Password login will be connected in the API lesson.");
+  async function handleLogin(values: { identifier: string; password: string }) {
+    setLoginError("");
+    try {
+      const result = selected === "mobile_password"
+        ? await authService.loginMobile(values.identifier, values.password)
+        : await authService.loginEmail(values.identifier, values.password);
+      await acceptLogin(result);
+      const from = (location.state as { from?: unknown } | null)?.from;
+      const allowed = [PATHS.DASHBOARD, PATHS.ACCOUNT, PATHS.PROFILE, PATHS.SECURITY];
+      const target = typeof from === "string" && allowed.includes(from.split("?")[0] as typeof allowed[number])
+        ? from : PATHS.DASHBOARD;
+      navigate(target, { replace: true });
+    } catch (issue) { setLoginError(normalizeApiError(issue).message); }
   }
 
-  function handleGoogleLogin() {
-    setNotice("Google authentication will be connected in the API lesson.");
+  async function handleGoogleLogin() {
+    setLoginError(""); setGoogleLoading(true);
+    try {
+      const result = await authService.startGoogle();
+      window.location.assign(result.authorization_url);
+    } catch (issue) {
+      setLoginError(normalizeApiError(issue).message);
+      setGoogleLoading(false);
+    }
   }
 
   return (
@@ -59,9 +86,17 @@ export default function Login() {
       {loading ? (
         <Loader message="Loading authentication methods..." />
       ) : error ? (
-        <Alert>{error}</Alert>
+        <>
+          <Alert>{error}</Alert>
+          <button type="button" className="btn btn-outline-primary w-100" onClick={retry}>
+            Retry
+          </button>
+        </>
       ) : (
         <>
+          {loginError && <Alert>{loginError}</Alert>}
+          {routeState?.logoutFailed && <Alert variant="warning">Signed out locally. Server logout could not be confirmed.</Alert>}
+          {routeState?.passwordChanged && <Alert variant="success">Password updated. Sign in again.</Alert>}
           {notice && <Alert variant="info">{notice}</Alert>}
 
           <AuthMethodSelector
@@ -86,6 +121,7 @@ export default function Login() {
 
           <SocialLoginButtons
             googleEnabled={googleEnabled}
+            loading={googleLoading}
             onGoogleLogin={handleGoogleLogin}
           />
 

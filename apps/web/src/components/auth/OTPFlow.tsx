@@ -3,6 +3,11 @@ import { useState } from "react";
 import OTPRequestForm from "@/components/auth/OTPRequestForm";
 import OTPVerificationForm from "@/components/auth/OTPVerificationForm";
 import Alert from "@/components/common/Alert";
+import { authService } from "@/services/auth.service";
+import { normalizeApiError } from "@/services/apiClient";
+import useSession from "@/hooks/useSession";
+import { useNavigate } from "react-router";
+import { PATHS } from "@/routes/paths";
 
 import type { AuthPurpose, OTPMethod } from "@/types/auth.types";
 
@@ -12,23 +17,43 @@ interface OTPFlowProps {
 }
 
 export default function OTPFlow({ method, purpose }: OTPFlowProps) {
-  const [recipient, setRecipient] = useState<string | null>(null);
-
+  const [step, setStep] = useState<
+    { kind: "request" } | { kind: "verify"; recipient: string; challengeId: string }
+  >({ kind: "request" });
   const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [resending, setResending] = useState(false);
+  const { acceptLogin } = useSession();
+  const navigate = useNavigate();
 
-  function handleRequest(value: string) {
-    setRecipient(value);
-
-    setNotice("UI preview only. No verification code has been sent.");
+  async function handleRequest(recipient: string) {
+    setNotice(""); setError("");
+    try {
+      const result = await authService.requestOtp(method, purpose, recipient);
+      setStep({ kind: "verify", recipient, challengeId: result.challenge_id });
+      setNotice(result.message);
+    } catch (issue) { setError(normalizeApiError(issue).message); }
   }
 
-  function handleVerify() {
-    setNotice("OTP verification will be connected in the API lesson.");
+  async function handleVerify(code: string) {
+    if (step.kind !== "verify") return;
+    setError("");
+    try {
+      const result = await authService.verifyOtp(method, purpose, step.recipient, step.challengeId, code);
+      await acceptLogin(result);
+      navigate(PATHS.DASHBOARD, { replace: true });
+    } catch (issue) { setError(normalizeApiError(issue).message); }
   }
 
-  function handleChangeRecipient() {
-    setRecipient(null);
-    setNotice("");
+  async function resend() {
+    if (step.kind !== "verify") return;
+    setResending(true); setError(""); setNotice("");
+    try {
+      const result = await authService.requestOtp(method, purpose, step.recipient);
+      setStep({ ...step, challengeId: result.challenge_id });
+      setNotice(result.message);
+    } catch (issue) { setError(normalizeApiError(issue).message); }
+    finally { setResending(false); }
   }
 
   return (
@@ -40,15 +65,19 @@ export default function OTPFlow({ method, purpose }: OTPFlowProps) {
       </p>
 
       {notice && <Alert variant="info">{notice}</Alert>}
+      {error && <Alert>{error}</Alert>}
 
-      {recipient === null ? (
-        <OTPRequestForm method={method} onRequest={handleRequest} />
-      ) : (
-        <OTPVerificationForm
-          recipient={recipient}
-          onVerify={handleVerify}
-          onChangeRecipient={handleChangeRecipient}
-        />
+      {step.kind === "request" ? <OTPRequestForm method={method} onRequest={handleRequest} /> : (
+        <>
+          <OTPVerificationForm
+            recipient={step.recipient}
+            onVerify={handleVerify}
+            onChangeRecipient={() => { setStep({ kind: "request" }); setNotice(""); setError(""); }}
+          />
+          <button type="button" className="btn btn-link w-100" disabled={resending} onClick={resend}>
+            {resending ? "Please wait..." : "Request a new code"}
+          </button>
+        </>
       )}
     </>
   );

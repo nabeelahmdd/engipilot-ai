@@ -1,7 +1,31 @@
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+
 import PasswordInput from "@/components/auth/PasswordInput";
 import Button from "@/components/common/Button";
+import Alert from "@/components/common/Alert";
+import { changePasswordSchema } from "@/schemas/auth.schemas";
+import { profileService } from "@/services/profile.service";
+import { normalizeApiError } from "@/services/apiClient";
+import { useAppSelector } from "@/store/hooks";
+import { PATHS } from "@/routes/paths";
 
 export default function Security() {
+  const allowed = useAppSelector((state) => state.auth.capabilities?.password_change ?? false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<{
+    current_password: string; new_password: string; confirm_password: string;
+  }>({ resolver: zodResolver(changePasswordSchema) });
+  async function submit(values: { current_password: string; new_password: string; confirm_password: string }) {
+    setError("");
+    try {
+      await profileService.changePassword(values);
+      navigate(PATHS.LOGIN, { replace: true, state: { passwordChanged: true } });
+    } catch (issue) { setError(normalizeApiError(issue).message); }
+  }
   return (
     <>
       <div className="cp-page-heading">
@@ -19,39 +43,40 @@ export default function Security() {
           </p>
         </div>
 
-        <form onSubmit={(event) => event.preventDefault()}>
-          <fieldset disabled>
+        {error && <Alert>{error}</Alert>}
+        <form onSubmit={handleSubmit(submit)} noValidate>
+          <fieldset disabled={!allowed || isSubmitting}>
             <PasswordInput
               label="Current password"
-              name="current_password"
+              {...register("current_password")}
+              error={errors.current_password?.message}
               autoComplete="current-password"
               required
             />
 
             <PasswordInput
               label="New password"
-              name="new_password"
+              {...register("new_password")}
+              error={errors.new_password?.message}
               autoComplete="new-password"
               required
             />
 
             <PasswordInput
               label="Confirm password"
-              name="confirm_password"
+              {...register("confirm_password")}
+              error={errors.confirm_password?.message}
               autoComplete="new-password"
               required
             />
 
             <div className="d-flex justify-content-end">
-              <Button type="submit">Update password</Button>
+              <Button type="submit" loading={isSubmitting}>Update password</Button>
             </div>
           </fieldset>
         </form>
 
-        <p className="mt-3 mb-0 small">
-          Password management will be available after authentication is
-          connected.
-        </p>
+        {!allowed && <p className="mt-3 mb-0 small">Password change is unavailable for this account configuration.</p>}
       </section>
     </>
   );

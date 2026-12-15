@@ -1,60 +1,19 @@
-import { useEffect, useState } from "react";
-
-import { API_BASE_URL } from "@/constants/app.constants";
-
-import type { AuthCapabilities } from "@/types/auth.types";
+import { useEffect } from "react";
+import { fetchCapabilities } from "@/store/authSlice";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 export default function useAuthCapabilities() {
-  const [capabilities, setCapabilities] = useState<AuthCapabilities | null>(
-    null,
-  );
-
-  const [loading, setLoading] = useState(true);
-
-  const [error, setError] = useState<string | null>(null);
+  const dispatch = useAppDispatch();
+  const { capabilities, capabilityStatus, capabilityError } = useAppSelector((state) => state.auth);
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadCapabilities() {
-      try {
-        const response = await fetch(`${API_BASE_URL}/auth/capabilities`, {
-          signal: controller.signal,
-          cache: "no-store",
-        });
-
-        if (!response.ok) {
-          throw new Error("Unable to load authentication methods.");
-        }
-
-        const data: AuthCapabilities = await response.json();
-
-        if (!controller.signal.aborted) {
-          setCapabilities(data);
-        }
-      } catch (issue) {
-        if (!controller.signal.aborted) {
-          setError(
-            issue instanceof Error
-              ? issue.message
-              : "Unable to connect to the server.",
-          );
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    void loadCapabilities();
-
-    return () => controller.abort();
-  }, []);
+    if (capabilityStatus === "idle") void dispatch(fetchCapabilities());
+  }, [dispatch, capabilityStatus]);
 
   return {
     capabilities,
-    loading,
-    error,
+    loading: capabilityStatus === "idle" || capabilityStatus === "loading",
+    error: capabilityError,
+    retry: () => { void dispatch(fetchCapabilities()); },
   };
 }
