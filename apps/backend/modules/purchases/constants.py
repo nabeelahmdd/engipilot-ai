@@ -1,0 +1,13 @@
+"""Procurement permission codes."""
+
+SUPPLIER_READ = "supplier.read"
+SUPPLIER_MANAGE = "supplier.manage"
+PURCHASE_READ = "purchase.read"
+PURCHASE_CREATE = "purchase.create"
+PURCHASE_APPROVE = "purchase.approve"
+PURCHASE_RECEIVE = "purchase.receive"
+PURCHASE_RETURN = "purchase.return"
+PURCHASE_COST_READ = "purchase.cost_read"
+PURCHASE_INVOICE_MANAGE = "purchase.invoice_manage"
+SUPPLIER_PAYMENT_READ = "supplier_payment.read"
+SUPPLIER_PAYMENT_MANAGE = "supplier_payment.manage"
