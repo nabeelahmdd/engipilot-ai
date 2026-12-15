@@ -182,6 +182,17 @@ class PurchaseOrder(AuditedModel):
     notes = models.TextField(blank=True, default="")
 
     class Meta:
+        indexes = [
+            models.Index(
+                fields=["organization", "supplier", "-order_date"],
+                name="pur_order_supplier_date_idx",
+            ),
+            models.Index(
+                fields=["organization", "store", "expected_delivery_date"],
+                name="pur_order_open_delivery_idx",
+                condition=models.Q(status__in=["approved", "ordered", "partially_received"]),
+            ),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["id", "store", "supplier", "organization"],
@@ -402,6 +413,12 @@ class GoodsReceipt(AuditedModel):
     notes = models.TextField(blank=True, default="")
 
     class Meta:
+        indexes = [
+            models.Index(
+                fields=["organization", "supplier", "-received_at"],
+                name="pur_receipt_supplier_date_idx",
+            ),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["id", "store", "supplier", "purchase_order", "organization"],
@@ -687,6 +704,17 @@ class PurchaseInvoice(AuditedModel):
     document_storage_key = models.CharField(max_length=500, blank=True, default="")
 
     class Meta:
+        indexes = [
+            models.Index(
+                fields=["organization", "supplier", "-invoice_date"],
+                name="pur_invoice_supplier_date_idx",
+            ),
+            models.Index(
+                fields=["organization", "supplier", "due_date"],
+                name="pur_invoice_posted_due_idx",
+                condition=models.Q(status="posted"),
+            ),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["id", "purchase_order", "organization"],

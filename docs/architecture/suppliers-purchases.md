@@ -48,4 +48,8 @@ admins receive cost and payment grants. Store managers have scoped procurement
 operations, inventory clerks can read suppliers and receive goods. Future
 serializers must omit sensitive cost fields from unauthorized users.
 
+Supplier history, open-order expected delivery and posted-invoice due-date
+queries have dedicated composite indexes. Outstanding balances still require
+posted allocation and credit sums; there is no separate unpaid-status field.
+
 Verify with make django-test-db-up and make django-check.
