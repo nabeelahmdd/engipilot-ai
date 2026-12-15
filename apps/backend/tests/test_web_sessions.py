@@ -122,7 +122,9 @@ def test_onboarding_creates_owner_and_no_subscription():
     )
     assert response.status_code == 201
     organization = Organization.objects.get(uuid=response.json()["uuid"])
-    membership = OrganizationMembership.objects.get(organization=organization, user=actor)
+    membership = OrganizationMembership.objects.get(
+        organization=organization, user=actor
+    )
     assert membership.role.code == "OWNER"
     assert not organization.subscriptions.exists()
     assert client.get(url).json()["results"][0]["uuid"] == str(organization.uuid)
