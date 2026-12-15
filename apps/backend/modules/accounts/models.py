@@ -31,7 +31,8 @@ class User(AbstractBaseUser, PermissionsMixin, BaseModel):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(email__isnull=False) | models.Q(mobile__isnull=False),
+                condition=models.Q(email__isnull=False)
+                | models.Q(mobile__isnull=False),
                 name="accounts_user_has_identifier",
             ),
             models.CheckConstraint(
@@ -68,7 +69,9 @@ class User(AbstractBaseUser, PermissionsMixin, BaseModel):
         self.email = normalize_email(self.email)
         self.mobile = normalize_mobile(self.mobile)
         if self.email is None and self.mobile is None:
-            raise ValidationError("At least one email or mobile identifier is required.")
+            raise ValidationError(
+                "At least one email or mobile identifier is required."
+            )
 
     def clean(self) -> None:
         super().clean()

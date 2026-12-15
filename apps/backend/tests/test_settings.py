@@ -9,7 +9,9 @@ def test_database_and_api_defaults() -> None:
     assert settings.ENVIRONMENT == "test"
     assert settings.DEBUG is False
     assert settings.DATABASES["default"]["NAME"] == "inventory_platform_test"
-    assert settings.DATABASES["default"]["TEST"]["NAME"] == "inventory_platform_test_run"
+    assert (
+        settings.DATABASES["default"]["TEST"]["NAME"] == "inventory_platform_test_run"
+    )
     assert settings.REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"] == [
         "rest_framework.permissions.IsAuthenticated",
     ]

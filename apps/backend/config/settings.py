@@ -30,8 +30,7 @@ def csv_setting(name: str, default: str = "") -> list[str]:
 
 
 DEBUG = (
-    ENVIRONMENT == "local"
-    and os.environ.get("DJANGO_DEBUG", "false").lower() == "true"
+    ENVIRONMENT == "local" and os.environ.get("DJANGO_DEBUG", "false").lower() == "true"
 )
 SECRET_KEY = (
     "test-only-inventory-platform-key-not-for-deployment"
@@ -111,7 +110,10 @@ PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
 ]
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation."
+        "UserAttributeSimilarityValidator"
+    },
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
         "OPTIONS": {"min_length": 12},
