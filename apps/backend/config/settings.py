@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "modules.core.apps.CoreConfig",
     "modules.accounts.apps.AccountsConfig",
+    "modules.organizations.apps.OrganizationsConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

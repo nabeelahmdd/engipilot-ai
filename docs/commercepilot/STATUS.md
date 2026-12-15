@@ -1,5 +1,13 @@
 # CommercePilot AI — Live status
 
+## PLT-002 — Organizations and RBAC schema (in review)
+
+Adds one organizations app with eight models and explicit PostgreSQL tenant
+constraints. Seven predefined roles and eleven current permission codes are
+seeded. Invitations store a digest and exactly one recipient. No public API,
+permission enforcement, invitation delivery or billing integration is added.
+CI verification pending. See `docs/architecture/organizations-rbac.md`.
+
 ## PLT-001 — Django foundation (in review)
 
 Django is introduced under `apps/backend` using `config/settings.py` and only
