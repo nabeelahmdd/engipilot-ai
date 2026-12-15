@@ -16,10 +16,15 @@ pytestmark = pytest.mark.django_db
 def make_transfer(mode="quantity"):
     org, store, source, variant = make_inventory(mode=mode)
     destination = make_location(org, make_store(org, "OTHER"))
-    transit = make_location(org, store, "TRANSIT", location_type="transit", is_sellable=False)
+    transit = make_location(
+        org, store, "TRANSIT", location_type="transit", is_sellable=False
+    )
     transfer = StockTransfer.objects.create(
-        organization=org, source_location=source, destination_location=destination,
-        transit_location=transit, reference_number="TR-1",
+        organization=org,
+        source_location=source,
+        destination_location=destination,
+        transit_location=transit,
+        reference_number="TR-1",
     )
     return transfer, variant
 
@@ -27,7 +32,10 @@ def make_transfer(mode="quantity"):
 def test_transfer_lifecycle_schema():
     transfer, variant = make_transfer()
     line = StockTransferLine.objects.create(
-        organization=transfer.organization, transfer=transfer, variant=variant, quantity=Decimal(3),
+        organization=transfer.organization,
+        transfer=transfer,
+        variant=variant,
+        quantity=Decimal(3),
     )
     transfer.full_clean()
     transfer.status = "dispatched"
@@ -63,7 +71,13 @@ def test_transfer_endpoints_distinct_and_transit_type():
 def test_serial_cannot_appear_twice_on_transfer():
     transfer, variant = make_transfer(mode="serial")
     serial = make_serial(transfer.organization, variant, transfer.source_location)
-    fields = dict(organization=transfer.organization, transfer=transfer, variant=variant, serial_item=serial, quantity=1)
+    fields = dict(
+        organization=transfer.organization,
+        transfer=transfer,
+        variant=variant,
+        serial_item=serial,
+        quantity=1,
+    )
     StockTransferLine.objects.create(**fields)
     with pytest.raises(IntegrityError), transaction.atomic():
         StockTransferLine.objects.create(**fields)

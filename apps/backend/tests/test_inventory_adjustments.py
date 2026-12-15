@@ -17,8 +17,12 @@ def test_draft_adjustment_does_not_post_stock():
         organization=org, store=store, reference_number="ADJ-1", reason_type="opening"
     )
     line = StockAdjustmentLine(
-        organization=org, store=store, adjustment=adjustment,
-        location=location, variant=variant, quantity_delta=Decimal(5),
+        organization=org,
+        store=store,
+        adjustment=adjustment,
+        location=location,
+        variant=variant,
+        quantity_delta=Decimal(5),
     )
     line.full_clean()
     line.save()
@@ -35,10 +39,17 @@ def test_draft_adjustment_does_not_post_stock():
 def test_zero_adjustment_rejected():
     org, store, location, variant = make_inventory()
     adjustment = StockAdjustment.objects.create(
-        organization=org, store=store, reference_number="ADJ-1", reason_type="correction"
+        organization=org,
+        store=store,
+        reference_number="ADJ-1",
+        reason_type="correction",
     )
     with pytest.raises(IntegrityError), transaction.atomic():
         StockAdjustmentLine.objects.create(
-            organization=org, store=store, adjustment=adjustment,
-            location=location, variant=variant, quantity_delta=0,
+            organization=org,
+            store=store,
+            adjustment=adjustment,
+            location=location,
+            variant=variant,
+            quantity_delta=0,
         )

@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
 from modules.catalog.models import UnitOfMeasure
-from tests.inventory_fixtures import make_inventory, make_serial, make_location
+from tests.inventory_fixtures import make_inventory, make_location, make_serial
 
 pytestmark = pytest.mark.django_db
 
@@ -36,7 +36,9 @@ def test_unique_item_weight():
     gram = UnitOfMeasure.objects.create(
         organization=org, code="G", name="Gram", dimension="mass", decimal_precision=3
     )
-    item = make_serial(org, variant, location, measured_weight=Decimal("8.45"), weight_unit=gram)
+    item = make_serial(
+        org, variant, location, measured_weight=Decimal("8.45"), weight_unit=gram
+    )
     item.full_clean()
     item.weight_unit = variant.base_unit
     with pytest.raises(ValidationError, match="mass"):
@@ -49,5 +51,7 @@ def test_serial_transit_location_validation():
     item.status = "in_transit"
     with pytest.raises(ValidationError, match="Transit"):
         item.full_clean()
-    item.current_location = make_location(org, store, location_type="transit", is_sellable=False)
+    item.current_location = make_location(
+        org, store, location_type="transit", is_sellable=False
+    )
     item.full_clean()

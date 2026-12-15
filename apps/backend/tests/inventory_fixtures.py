@@ -2,7 +2,13 @@ from decimal import Decimal
 from uuid import uuid4
 
 from modules.accounts.models import User
-from modules.inventory.models import InventoryBalance, StockLocation, StockLot, SerialItem, StockMovement
+from modules.inventory.models import (
+    InventoryBalance,
+    SerialItem,
+    StockLocation,
+    StockLot,
+    StockMovement,
+)
 from tests.catalog_fixtures import make_catalog
 from tests.organization_fixtures import make_store
 
@@ -38,17 +44,28 @@ def make_lot(org, variant, number="LOT-001", **kwargs):
 
 def make_serial(org, variant, location, number="SN-001", **kwargs):
     return SerialItem.objects.create(
-        organization=org, variant=variant, current_location=location,
-        serial_number=number, acquisition_cost=Decimal("125.50"), **kwargs
+        organization=org,
+        variant=variant,
+        current_location=location,
+        serial_number=number,
+        acquisition_cost=Decimal("125.50"),
+        **kwargs,
     )
 
 
 def make_movement(org, store, location, variant, **kwargs):
     fields = dict(
-        organization=org, store=store, location=location, variant=variant,
-        movement_type="opening", quantity_delta=Decimal("10"),
-        unit_cost=Decimal("2.50"), currency_code=org.currency_code,
-        base_unit=variant.base_unit, operation_id=uuid4(), line_number=1,
+        organization=org,
+        store=store,
+        location=location,
+        variant=variant,
+        movement_type="opening",
+        quantity_delta=Decimal("10"),
+        unit_cost=Decimal("2.50"),
+        currency_code=org.currency_code,
+        base_unit=variant.base_unit,
+        operation_id=uuid4(),
+        line_number=1,
         source_type="adjustment",
     )
     fields.update(kwargs)

@@ -16,8 +16,11 @@ def validate_quantity(variant: ProductVariant, *quantities: Decimal | None) -> N
 
 
 def validate_tracking(
-    variant: ProductVariant, lot_id: int | None, serial_id: int | None,
-    *, aggregate: bool = False,
+    variant: ProductVariant,
+    lot_id: int | None,
+    serial_id: int | None,
+    *,
+    aggregate: bool = False,
 ) -> None:
     mode = variant.tracking_mode
     if mode == TrackingMode.NONE:
@@ -27,4 +30,6 @@ def validate_tracking(
     if aggregate:
         return
     if (mode == TrackingMode.SERIAL) != (serial_id is not None):
-        raise ValidationError({"serial_item": "Serial must match the SKU tracking mode."})
+        raise ValidationError(
+            {"serial_item": "Serial must match the SKU tracking mode."}
+        )

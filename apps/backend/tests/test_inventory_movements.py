@@ -15,18 +15,33 @@ def test_movement_and_idempotent_line():
     movement = make_movement(org, store, location, variant)
     movement.full_clean()
     movement.save()
-    duplicate = make_movement(org, store, location, variant, operation_id=movement.operation_id)
+    duplicate = make_movement(
+        org, store, location, variant, operation_id=movement.operation_id
+    )
     with pytest.raises(IntegrityError), transaction.atomic():
         duplicate.save()
 
 
-@pytest.mark.parametrize("kind,quantity", [
-    ("opening", "-1"), ("sale", "1"), ("receipt", "0"), ("disposal", "1"),
-])
+@pytest.mark.parametrize(
+    "kind,quantity",
+    [
+        ("opening", "-1"),
+        ("sale", "1"),
+        ("receipt", "0"),
+        ("disposal", "1"),
+    ],
+)
 def test_movement_direction(kind, quantity):
     org, store, location, variant = make_inventory()
     with pytest.raises(IntegrityError), transaction.atomic():
-        make_movement(org, store, location, variant, movement_type=kind, quantity_delta=Decimal(quantity)).save()
+        make_movement(
+            org,
+            store,
+            location,
+            variant,
+            movement_type=kind,
+            quantity_delta=Decimal(quantity),
+        ).save()
 
 
 def test_ledger_rejects_update_delete_and_raw_sql():
@@ -37,8 +52,15 @@ def test_ledger_rejects_update_delete_and_raw_sql():
         StockMovement.objects.filter(pk=movement.pk).update(reason="edited")
     with pytest.raises(IntegrityError, match="append-only"), transaction.atomic():
         movement.delete()
-    with pytest.raises(IntegrityError, match="append-only"), transaction.atomic(), connection.cursor() as cursor:
-        cursor.execute("UPDATE inventory_stockmovement SET reason = %s WHERE id = %s", ["changed", movement.pk])
+    with (
+        pytest.raises(IntegrityError, match="append-only"),
+        transaction.atomic(),
+        connection.cursor() as cursor,
+    ):
+        cursor.execute(
+            "UPDATE inventory_stockmovement SET reason = %s WHERE id = %s",
+            ["changed", movement.pk],
+        )
     movement.refresh_from_db()
     assert movement.reason == ""
 

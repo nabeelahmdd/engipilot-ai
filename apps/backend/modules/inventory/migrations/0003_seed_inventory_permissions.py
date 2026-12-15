@@ -11,7 +11,7 @@ PERMISSIONS = [
     "inventory.count_approve",
     "inventory.location_manage",
     "inventory.cost_read",
-    "inventory.reorder_manage"
+    "inventory.reorder_manage",
 ]
 GRANTS = {
     "OWNER": [
@@ -23,7 +23,7 @@ GRANTS = {
         "inventory.count_approve",
         "inventory.location_manage",
         "inventory.cost_read",
-        "inventory.reorder_manage"
+        "inventory.reorder_manage",
     ],
     "ORG_ADMIN": [
         "inventory.read",
@@ -34,7 +34,7 @@ GRANTS = {
         "inventory.count_approve",
         "inventory.location_manage",
         "inventory.cost_read",
-        "inventory.reorder_manage"
+        "inventory.reorder_manage",
     ],
     "ORG_MEMBER": [],
     "STORE_MANAGER": [
@@ -45,19 +45,11 @@ GRANTS = {
         "inventory.count",
         "inventory.count_approve",
         "inventory.location_manage",
-        "inventory.reorder_manage"
+        "inventory.reorder_manage",
     ],
-    "INVENTORY_CLERK": [
-        "inventory.read",
-        "inventory.receive",
-        "inventory.count"
-    ],
-    "CASHIER": [
-        "inventory.read"
-    ],
-    "STORE_VIEWER": [
-        "inventory.read"
-    ]
+    "INVENTORY_CLERK": ["inventory.read", "inventory.receive", "inventory.count"],
+    "CASHIER": ["inventory.read"],
+    "STORE_VIEWER": ["inventory.read"],
 }
 
 

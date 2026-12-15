@@ -143,27 +143,6 @@ jobs:
         run: test -s uv.lock
       - name: Install exact Django dependencies
         run: uv sync --locked
-      - name: Generate inventory migration and normalize new code
-        run: |
-          mkdir -p /tmp/inventory-migrations
-          mv modules/inventory/migrations/000[23]* /tmp/inventory-migrations/
-          uv run --locked python manage.py makemigrations inventory
-          mv /tmp/inventory-migrations/* modules/inventory/migrations/
-          uv run --locked ruff check --fix --select I modules/inventory tests
-          uv run --locked ruff format modules/inventory tests
-          python - <<'PY'
-          import base64
-          import subprocess
-          from pathlib import Path
-          paths = subprocess.check_output(
-              ["git", "diff", "--name-only", "--relative"], text=True
-          ).splitlines()
-          paths.append("modules/inventory/migrations/0001_initial.py")
-          for path in dict.fromkeys(paths):
-              data = base64.b64encode(Path(path).read_bytes()).decode()
-              for offset in range(0, len(data), 1000):
-                  print(f"PLT005_FILE:{path}:{data[offset:offset+1000]}")
-          PY
       - name: Django lint and format
         run: uv run --locked ruff check . && uv run --locked ruff format --check .
       - name: Django types
