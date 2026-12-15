@@ -1,5 +1,28 @@
 # CommercePilot AI — Live status
 
+## 2026-12-15 PR #28 test isolation
+
+Backend tests now select a dedicated `engipilot_test` database and establish
+feature flags and a test-only Fernet key before FastAPI imports. Test-mode
+settings ignore the development dotenv file. Email outbox startup validation
+remains mandatory for email/password and email OTP deployments. The rate-limit
+test scopes counter updates to its own records. CI and the check script run
+Vitest in addition to frontend lint and build. CI verification is pending.
+
+For local tests, run `make test-db-up`, then `make test`. The test database
+uses port 5435 and does not share the development database volume.
+
+## 2026-12-15 frontend work in progress
+
+On `refactor/ENG-020-frontend-foundation` at `bcc5ae5`, local uncommitted web
+changes add account routing, capability validation, form schemas, typed API
+services, an in-memory session, route guards, theme preference, and 10 frontend
+tests. Lint, typecheck, test, build, and diff checks pass with Node 22. No live
+browser or API integration was verified in this pass. Reload requires fresh
+sign-in because CSRF proof has no backend bootstrap route; cross-tab refresh
+coordination is not supported. Inventory backend and UI are not implemented.
+See `plan/current.md` and `apps/web/README.md` for evidence and limitations.
+
 **As of:** 2026-11-30
 **Current phase:** ENG-013 — Mobile/password authentication
 **Previous PRs:** [PR #10](https://github.com/nabeelahmdd/engipilot-ai/pull/10) and [PR #12](https://github.com/nabeelahmdd/engipilot-ai/pull/12) merged
