@@ -1,20 +1,29 @@
 # CommercePilot AI — Live status
 
-## PLT-002 — Organizations and RBAC schema (in review)
+## PLT-003 — Billing schema (in review)
+
+One billing app, nine models, versioned plan pricing, organization-scoped
+subscriptions and usage, provider reference/event deduplication, feature
+registry and billing role grants. No commercial plans or prices are seeded.
+No payment collection, entitlement enforcement or API endpoints yet.
+See `docs/architecture/billing-entitlements.md` for design and review.
+
+## PLT-002 — Organizations and RBAC schema (merged, PR #30)
 
 Adds one organizations app with eight models and explicit PostgreSQL tenant
 constraints. Seven predefined roles and eleven current permission codes are
 seeded. Invitations store a digest and exactly one recipient. No public API,
 permission enforcement, invitation delivery or billing integration is added.
-CI verification pending. See `docs/architecture/organizations-rbac.md`.
+CI passed: 42 Django, 187 FastAPI and 10 React tests. See
+`docs/architecture/organizations-rbac.md`.
 
-## PLT-001 — Django foundation (in review)
+## PLT-001 — Django foundation (merged, PR #29)
 
 Django is introduced under `apps/backend` using `config/settings.py` and only
 `modules/core` and `modules/accounts`. Separate database services, a custom
 User and test coverage are included. FastAPI and React remain unchanged;
 Django API integration, organization memberships, RBAC, inventory, and AI
-are future approved steps. CI verification pending.
+are future approved steps. CI passed: 14 Django tests in PR #29.
 
 ## 2026-12-15 PR #28 test isolation
 
@@ -23,7 +32,7 @@ feature flags and a test-only Fernet key before FastAPI imports. Test-mode
 settings ignore the development dotenv file. Email outbox startup validation
 remains mandatory for email/password and email OTP deployments. The rate-limit
 test scopes counter updates to its own records. CI and the check script run
-Vitest in addition to frontend lint and build. CI verification is pending.
+Vitest in addition to frontend lint and build. PR #28 was merged after CI passed.
 
 For local tests, run `make test-db-up`, then `make test`. The test database
 uses port 5435 and does not share the development database volume.
