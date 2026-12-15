@@ -10,6 +10,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 
 import "@/assets/styles/auth.css";
 import "@/assets/styles/bootstrap-overrides.css";
+import "@/assets/styles/dashboard.css";
 import "@/assets/styles/global.css";
 import "@/assets/styles/variables.css";
 
